@@ -275,7 +275,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
 <footer style="text-align:center;padding:0 16px 120px;font-size:13px"><a href="admin.html" id="to-admin" style="color:var(--muted)">Вход для магазина</a></footer>
 <div class="dock hidden" id="dock"><button class="btn order wide" data-act="go" data-v="cart" id="dock-btn"></button></div>
 
-<script src="store.js?v=1797271402"></script>
+<script src="store.js?v=1797271998"></script>
 <script>
 {
 "use strict";
@@ -286,7 +286,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
              или ступени по цене: [[5000,40],[20000,30],[Infinity,20]]
    round   — до скольких тенге округлять цену вверх                  */
 function noImg(){return '<div class="pimg noimg"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>'+esc(t("noPhoto"))+'</span></div>';}
-const APP_VER="1797271402";
+const APP_VER="1797271998";
 if(/github\.io|garaj\.kz/.test(location.host))fetch("version.json?"+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j&&j.v&&j.v!==APP_VER&&!/[?&]v=/.test(location.search+"")){location.replace(location.pathname+"?v="+j.v+location.hash);}else if(j&&j.v&&j.v!==APP_VER&&location.search.indexOf("v="+j.v)<0){location.replace(location.pathname+"?v="+j.v+location.hash);}}).catch(()=>{});
 const IMG_BASE="https://minio.demo-bauten.kz/";
 const CFG={shop:"Garaj.kz",markup:0,round:1,catalog:"catalog.json",pay:["online"]};
@@ -739,6 +739,8 @@ function renderParts(){
   const groups=[],byO={};
   for(const it of list){const nm=dName(it).toLowerCase()+"|"+(szRank(it)>=0?szRank(it):spOf(it));let gidx=-1;
     for(const o of (it.oem||[])){const k=nm+"|"+o;if(byO[k]!==undefined){gidx=byO[k];break;}}
+    /* ремень определяется числом ручьёв и длиной: одинаковые PK и длина = одна деталь разных брендов */
+    if(gidx<0&&/^ремень поликлинов/i.test(dName(it))&&/PK, /.test(spOf(it))){const k=nm+"|belt";if(byO[k]!==undefined)gidx=byO[k];else byO[k]=groups.length;}
     if(gidx<0){gidx=groups.length;groups.push([]);}
     groups[gidx].push(it);for(const o of (it.oem||[]))byO[nm+"|"+o]=gidx;}
   /* деталь без размера с тем же OEM, что у карточки одного размера, это та же деталь: в ту карточку */
