@@ -263,7 +263,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
 <footer style="text-align:center;padding:0 16px 120px;font-size:13px"><a href="admin.html" id="to-admin" style="color:var(--muted)">Вход для магазина</a></footer>
 <div class="dock hidden" id="dock"><button class="btn order wide" data-act="go" data-v="cart" id="dock-btn"></button></div>
 
-<script src="store.js?v=1797260078"></script>
+<script src="store.js?v=1797260271"></script>
 <script>
 {
 "use strict";
@@ -274,7 +274,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
              или ступени по цене: [[5000,40],[20000,30],[Infinity,20]]
    round   — до скольких тенге округлять цену вверх                  */
 function noImg(){return '<div class="pimg noimg"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>'+esc(t("noPhoto"))+'</span></div>';}
-const APP_VER="1797260078";
+const APP_VER="1797260271";
 if(/github\.io|garaj\.kz/.test(location.host))fetch("version.json?"+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j&&j.v&&j.v!==APP_VER&&!/[?&]v=/.test(location.search+"")){location.replace(location.pathname+"?v="+j.v+location.hash);}else if(j&&j.v&&j.v!==APP_VER&&location.search.indexOf("v="+j.v)<0){location.replace(location.pathname+"?v="+j.v+location.hash);}}).catch(()=>{});
 const IMG_BASE="https://minio.demo-bauten.kz/";
 const CFG={shop:"Garaj.kz",markup:0,round:1,catalog:"catalog.json",pay:["online"]};
@@ -401,7 +401,7 @@ function crumbs(){
   if(!S.car){$("mycar").classList.add("hidden");return;}
   $("mycar").classList.remove("hidden");const c=S.car,sep='<span class="csep">›</span>';
   const parts=['<button class="crumb" data-act="crumb" data-v="brand">'+esc(c.brand)+"</button>",
-    '<button class="crumb" data-act="crumb" data-v="model">'+esc(gnOf(c))+" · "+esc(c.year||c.years||"")+"</button>"];
+    '<button class="crumb" data-act="crumb" data-v="model">'+esc(gnOf(c))+" · "+esc(c.year||c.years||"")+(CAR_BY_ID[c.id]&&CAR_BY_ID[c.id].note?", "+esc(CAR_BY_ID[c.id].note):"")+"</button>"];
   if(c.eng)parts.push('<button class="crumb" data-act="crumb" data-v="eng">'+esc(c.ename||c.eng)+"</button>");
   if(c.mkt)parts.push('<button class="crumb" data-act="crumb" data-v="mkt">'+esc(t(MKT_N[c.mkt]))+"</button>");
   if(S.view==="parts"&&S.cat&&!S.q)parts.push('<button class="crumb" data-act="crumb" data-v="groups">'+esc(t("c_"+S.cat))+"</button>");
@@ -500,9 +500,10 @@ function renderCar(){
 function isRestyle(g){return /рест/i.test(g.gen||"");}
 function genName(g){let code=String(g.gen||"").replace(/\s*\d*-?(й|ой)?\s*рест[а-я.]*/gi,"").replace(/рестайлинг/gi,"").trim();
   const mn=niceModel(g.model);if(!code)return mn;
-  if(g.brand==="Toyota"){const m=/(\d{2,3})/.exec(code);if(m)return mn+" "+m[1]+(code!==m[1]?" ("+code+")":"");}
+  if(g.brand==="Toyota"&&FOLK.indexOf(g.model)>=0){const m=code==="ACV36"?[0,"30"]:/(\d{2,3})/.exec(code);if(m)return mn+" "+m[1]+(code!==m[1]?" ("+code+")":"");}
   return mn+" "+code;}
-function genSub(g){return g.a+"–"+g.b+(isRestyle(g)?" · "+t("restyle"):"");}
+const FOLK=["Camry","Land Cruiser","Land Cruiser Prado","Corolla","Mark II","Crown","RAV4","Chaser","Cresta"];
+function genSub(g){return g.a+"–"+g.b+(isRestyle(g)?" · "+t("restyle"):"")+(g.note?" · "+g.note:"");}
 function engLabel(e){if(!e.c)return e.n.replace(" л"," "+t("liters"));const v=(e.n||"").split(" · ")[0];return v.replace(" дизель"," "+t("diesel"))+(v.indexOf(t("diesel"))<0&&v.indexOf(" дизель")<0?" "+t("petrol"):"")+" · "+e.c;}
 function needEngine(g){return g&&g.engs&&g.engs.length>1&&(Store.mode==="db"||ITEMS.some(it=>it.e&&it.fit.indexOf(g.id)>=0));}
 function pickGen(id){S.sel.gen=id;const g=CAR_BY_ID[id];if(needEngine(g))carStep(3);else chooseEng("");}
