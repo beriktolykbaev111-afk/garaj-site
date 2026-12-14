@@ -275,7 +275,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
 <footer style="text-align:center;padding:0 16px 120px;font-size:13px"><a href="admin.html" id="to-admin" style="color:var(--muted)">Вход для магазина</a></footer>
 <div class="dock hidden" id="dock"><button class="btn order wide" data-act="go" data-v="cart" id="dock-btn"></button></div>
 
-<script src="store.js?v=1797273788"></script>
+<script src="store.js?v=1797275904"></script>
 <script>
 {
 "use strict";
@@ -286,7 +286,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
              или ступени по цене: [[5000,40],[20000,30],[Infinity,20]]
    round   — до скольких тенге округлять цену вверх                  */
 function noImg(){return '<div class="pimg noimg"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>'+esc(t("noPhoto"))+'</span></div>';}
-const APP_VER="1797273788";
+const APP_VER="1797275904";
 if(/github\.io|garaj\.kz/.test(location.host))fetch("version.json?"+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j&&j.v&&j.v!==APP_VER&&!/[?&]v=/.test(location.search+"")){location.replace(location.pathname+"?v="+j.v+location.hash);}else if(j&&j.v&&j.v!==APP_VER&&location.search.indexOf("v="+j.v)<0){location.replace(location.pathname+"?v="+j.v+location.hash);}}).catch(()=>{});
 const IMG_BASE="https://minio.demo-bauten.kz/";
 const CFG={shop:"Garaj.kz",markup:0,round:1,catalog:"catalog.json",pay:["online"]};
@@ -570,7 +570,7 @@ function fitsCar(it){
   /* точный подбор: у товара есть список двигателей Bauten, двигатель выбран — он обязан быть в списке */
   if(S.car.eng&&it.ecodes&&it.ecodes.length&&it.ecodes.indexOf(S.car.eng)<0&&!NOENG[catOf(it)])return false;
   if(S.car.mkt&&it.mkt&&it.mkt[S.car.id]&&it.mkt[S.car.id].indexOf(S.car.mkt)<0)return false;
-  if(S.car.eng){const vt=volTag(it);if(vt){const g=CAR_BY_ID[S.car.id],es=(g&&g.engs)||[];const me=es.find(e=>e.c===S.car.eng);if(me&&volNum(me)&&volNum(me)!==vt)return false;}}
+  if(S.car.eng){const vt=volTag(it);if(vt){const g=CAR_BY_ID[S.car.id],es=(g&&g.engs)||[];const me=es.find(e=>e.c===S.car.eng);if(me&&volNum(me)&&vt.split("/").indexOf(volNum(me))<0)return false;}}
   /* двигатель не выбран: деталь, у которой ни один двигатель не стоит на этом кузове, — ошибка данных, не показываем */
   if(!S.car.eng&&it.ecodes&&it.ecodes.length&&!NOENG[catOf(it)]){const g=CAR_BY_ID[S.car.id];const ce=(g&&g.engs||[]).map(e=>e.c);if(ce.length&&!it.ecodes.some(c=>ce.indexOf(c)>=0))return false;}
   return true;
@@ -592,7 +592,7 @@ function engRow(it,code){const c=String(code||"").toUpperCase();const rows=(it.b
   if(col){const cr=rows.filter(r=>col.test(r));if(cr.length)return cr[0];}
   const ok=rows.filter(r=>{const y=String(r).match(/(?:^|\s)(\d{2})-(\d{2})?(?=\s|$)/);if(!y)return true;const f=yy(y[1]),to=y[2]?yy(y[2]):9999;return f<=b&&to>=a;});return (ok[0]||rows[0]);}
 /* объём, написанный в названии детали («3.0 л», «2.4л»): деталь другого мотора того же кузова */
-function volTag(it){const s=dName(it)+" "+String(it.descr||it.fittext||"").split(/●|\n/)[0];const m=s.match(/(?<![\d.])(\d\.\d)\s*л(?![а-яёa-z])/i);return m?m[1]:"";}
+function volTag(it){const s=dName(it)+" "+String(it.descr||it.fittext||"").split(/●|\n/)[0];const m=s.match(/(?<![\d.])(\d\.\d)\s*л(?![а-яёa-z])/i);if(m)return m[1];const l=s.match(/(?<![\d.])([1-6]\.\d)\s*\/\s*([1-6]\.\d)(?![\d.])/);return l?l[1]+"/"+l[2]:"";}
 function volNum(e){const m=String(e&&e.n||"").match(/(\d\.\d)/);return m?m[1]:"";}
 function engVar(it,code){const b=engRow(it,code);if(!b)return "";const y=b.match(/(?:^|\s)(\d{2}-(?:\d{2})?)(?=\s|$)/),o=[];if(y)o.push(t("yrs")+" "+y[1]);if(/катушк/i.test(b))o.push(t("mkCoilS"));if(/трамбл/i.test(b))o.push(t("mkDistS"));if(/ч[её]рн/i.test(b))o.push(t("mkBlack"));if(/(?<![а-яё])бел/i.test(b))o.push(t("mkWhite"));return o.join(", ");}
 /* выпуски моторов этой машины, на которые идёт деталь: «QG18DE чёрный 99-06; G4FC 10-» */
@@ -621,7 +621,7 @@ function fitText(it){
       if(S.car.eng&&it.ecodes.indexOf(S.car.eng)>=0){const v=engVar(it,S.car.eng);return t("fitYourEng")+" "+volOf(S.car.eng,g)+" ("+S.car.eng+(v?", "+v:"")+")";}
       if(!S.car.eng){const mine=(g&&g.engs||[]).map(e=>e.c).filter(c=>it.ecodes.indexOf(c)>=0);if(mine.length)return t("forEngW")+" "+engWords(mine,g);}
     }
-    const vt=volTag(it);if(vt&&!S.car.eng){const mine=(g&&g.engs||[]).filter(e=>volNum(e)===vt).map(e=>e.c);if(mine.length)return t("forEngW")+" "+engWords(mine,g);}
+    const vt=volTag(it);if(vt&&!S.car.eng){const mine=(g&&g.engs||[]).filter(e=>vt.split("/").indexOf(volNum(e))>=0).map(e=>e.c);if(mine.length)return t("forEngW")+" "+engWords(mine,g);}
     return t("fit");}
   const cs=it.fit.map(id=>CAR_BY_ID[id]).filter(Boolean);
   if(!cs.length)return "";
@@ -778,9 +778,11 @@ function renderParts(){
     else{const mine=apList(it).slice().sort().join("|");if(mine&&sib.every(x=>apList(x[0]).slice().sort().join("|")!==mine))out.push(t("onlyFor")+" "+apShort(it));}
     const ek=y=>(y.ecodes||[]).slice().sort().join(",");if(!out.length&&sib.every(x=>ek(x[0])!==ek(it))&&(it.ecodes||[]).length)out.push(t("forEng")+" "+it.ecodes.slice(0,4).join(", "));
     if(!out.length&&(it.oem||[]).length&&sib.every(x=>(x[0].oem||[])[0]!==it.oem[0]))out.push("OEM "+it.oem[0]);
-    if(!out.length){const hd=x=>String(x.descr||x.fittext||"").split("●")[0].toLowerCase().replace(/ё/g,"е").split(/[\s,;:]+/).filter(w=>w.length>1&&!/^[\d.,*x×-]+$/.test(w));
+    if(!out.length){const STOP={std:1,size:1,"для":1,"цена":1,"шт":1,"упак":1,mm:1,"мм":1,"дв":1,"двс":1,"комплект":1};
+      const hd=x=>{const w=String(x.descr||x.fittext||"").split("●")[0].toLowerCase().replace(/ё/g,"е").replace(/[()«»"]/g," ").split(/[\s,;:]+/).filter(Boolean);const o=[];
+        for(let k=0;k<w.length;k++){const a=w[k];if(/^(без|с|под|со)$/.test(a)&&w[k+1]&&/^[а-яa-z]{2,}\.?$/.test(w[k+1])){o.push(a+" "+w[k+1]);k++;continue;}if(/^[а-яa-z]{3,}\.?$/.test(a)&&!STOP[a.replace(/\.$/,"")])o.push(a);}return o;};
       const nm=dName(it).toLowerCase().split(/\s+/),sh=sib.map(x=>hd(x[0]));const td=hd(it).filter(w=>nm.indexOf(w)<0&&sh.every(o=>o.indexOf(w)<0)).filter((w,i,a)=>a.indexOf(w)===i);
-      if(td.length)out.push(t("inDescr")+" «"+td.slice(0,5).join(" ")+"»");}
+      if(td.length)out.push(t("inDescr")+" «"+td.slice(0,4).join(", ")+"»");}
     if(!out.length&&(it.om||1)!==(sib[0][0].om||1))out.push(t("soldBy").replace("{n}",it.om||1));
     if(!out.length)out.push(t("noDiff")+" «"+String(it.descr||it.fittext||"").split("●")[0].replace(/\s+/g," ").replace(/^1 шт/.test(it.unit||"")?/\s*\(комплект\)/i:/$^/,"").trim().slice(0,90)+"». "+t("askVin"));
     return out.join(" · ");};
