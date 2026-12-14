@@ -53,6 +53,7 @@ select,.send input{padding:10px 12px;border:1px solid var(--line);border-radius:
 .err{color:#b42318;font-weight:600}.okmsg{color:#1a7a3a;font-weight:600}.linkbtn{background:none;border:0;color:var(--brand);text-decoration:underline;cursor:pointer;padding:8px 0;font:inherit}
 .paybox{border:2px solid #f59e0b;background:#fff8e6;border-radius:12px;padding:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .btn{background:var(--brand);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;min-height:44px}
+.btn.small{padding:6px 10px;min-height:34px;font-size:14px;text-decoration:none;display:inline-block}
 .btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .back{background:none;border:0;color:var(--muted);font-weight:600;cursor:pointer;padding:6px 0;align-self:flex-start}
 @media(min-width:821px){.back{display:none}}
@@ -124,7 +125,7 @@ select,.send input{padding:10px 12px;border:1px solid var(--line);border-radius:
   </section>
 </main>
 
-<script src="store.js?v=1797263863"></script>
+<script src="store.js?v=1797264127"></script>
 <script>
 {
 const Store=window.GarejStore;
@@ -152,6 +153,7 @@ function renderList(){
   const list=A.orders.filter(o=>(A.filter==="all"||(A.filter==="active"&&isActive(o))||(A.filter==="request"&&o.type==="request"&&isActive(o))||o.status===A.filter)&&matchQ(o));
   $("olist").innerHTML=list.length?list.map(o=>'<button class="ord" id="o-'+o.id+'" data-id="'+o.id+'" aria-current="'+(A.sel===o.id)+'"><b>'+(o.type==="request"?"Подбор №":"Заказ №")+o.id+(o.unread?'<span class="dot" title="Новое сообщение"></span>':"")+'</b><span class="pill '+esc(o.status)+'">'+esc(ST[o.status])+"</span><small>"+esc(o.customer.name+" · "+o.customer.phone)+"</small><small>"+(o.total?money(o.total):"")+"</small><small>"+esc(fmt(o.created))+"</small><small>"+esc(o.car||"")+"</small></button>").join(""):'<div class="empty">Заказов нет.</div>';
 }
+const MKT={us:"американец",j:"японская сборка",au:"австралиец",cn:"китайская сборка"};
 function renderDetail(){
   const o=A.orders.find(x=>x.id===A.sel),box=$("detail");
   $("p-orders").classList.toggle("open",!!o);
@@ -161,14 +163,15 @@ function renderDetail(){
     (o.type==="order"&&o.status==="await_pay"?'<div class="paybox"><span><b>Не оплачен.</b> В сборку не брать. Когда деньги придут, нажмите кнопку.</span><button class="btn" id="paid-btn" data-act="paid">Оплата получена</button></div>':"")+
     '<div class="row"><label for="st">Статус</label><select id="st">'+(o.type==="order"&&o.status==="await_pay"?["await_pay","cancel"]:ORDER.filter(s=>o.type!=="order"||s!=="await_pay")).map(s=>'<option value="'+s+'"'+(s===o.status?" selected":"")+">"+esc(ST[s])+"</option>").join("")+"</select></div>"+
     '<div class="kv"><span>Создан</span><div>'+esc(fmt(o.created))+'</div><span>Покупатель</span><div>'+esc(o.customer.name)+'</div><span>Телефон</span><div><a href="tel:'+esc(o.customer.phone.replace(/[^\d+]/g,""))+'">'+esc(o.customer.phone)+"</a></div>"+
-    (o.car?'<span>Машина</span><div>'+esc(o.car)+"</div>":"")+
+    (o.car?'<span>Машина</span><div>'+esc(o.car)+(o.car_info&&o.car_info.mkt?" · сборка: "+esc(MKT[o.car_info.mkt]||o.car_info.mkt):"")+(o.car_info&&o.type==="order"&&!o.car_info.eng?' <span class="warn">двигатель не выбран</span>':"")+"</div>":"")+
+    (o.type==="order"?'<span>VIN</span><div>'+(o.vin?'<b>'+esc(o.vin)+'</b> <a class="btn small" target="_blank" rel="noopener" href="https://existru.acat.online/catalogs/search?text='+encodeURIComponent(o.vin)+'">Проверить по VIN ↗</a><br><small style="color:var(--muted)">Откроется оригинальный каталог (Exist / acat). Сверьте OEM деталей ниже с номерами в каталоге.</small>':'<span class="warn">не указан</span> <small style="color:var(--muted)">попросите VIN в переписке, если деталь зависит от двигателя или сборки</small>')+"</div>":"")+
     (o.delivery?'<span>Получение</span><div>'+esc(o.delivery.how==="deliv"?"Доставка: "+o.delivery.address:"Самовывоз")+"</div>":"")+
     (o.payment?'<span>Оплата</span><div>'+esc(PAY[o.payment.method]||o.payment.method)+(o.payment.paidAt?" · оплачено "+fmt(o.payment.paidAt):"")+"</div>":"")+
     (o.comment?'<span>Комментарий</span><div>'+esc(o.comment)+"</div>":"")+
     (o.request?'<span>Нужно</span><div>'+esc((o.request.cats||[]).map(c=>CATN[c]||c).join(", ")+(o.request.text?" · "+o.request.text:""))+"</div>":"")+
     "</div></div>";
   if(o.items&&o.items.length)h+='<div class="card"><h3>Состав для сборки</h3><table><thead><tr><th>Артикул</th><th>Товар</th><th>Кол-во</th><th>Сумма</th></tr></thead><tbody>'+
-    o.items.map(i=>"<tr><td><b>"+esc(i.a)+"</b></td><td>"+esc(i.n)+'<br><small class="who" style="color:var(--muted)">'+esc(i.b)+(i.sup?" · поставщик: "+esc(supName(i.sup)):" · Bauten")+'</small></td><td class="n">'+i.q+'</td><td class="n">'+(i.p?money(i.p*i.q):'<span class="warn">цена?</span>')+"</td></tr>").join("")+
+    o.items.map(i=>"<tr><td><b>"+esc(i.a)+"</b></td><td>"+esc(i.n)+'<br><small class="who" style="color:var(--muted)">'+esc(i.b)+(i.sup?" · поставщик: "+esc(supName(i.sup)):" · Bauten")+'</small>'+((i.oem||[]).length?'<br><small>OEM '+esc(i.oem.join(", "))+"</small>":'<br><small class="warn">OEM нет, сверить по описанию</small>')+'</td><td class="n">'+i.q+'</td><td class="n">'+(i.p?money(i.p*i.q):'<span class="warn">цена?</span>')+"</td></tr>").join("")+
     '</tbody></table><div class="total"><span>Итого</span><span>'+money(o.total)+"</span></div>"+(o.priceAsk?'<div class="warn">Есть позиции без цены, уточните покупателю.</div>':"")+"</div>";
   h+='<div class="card"><h3>Переписка</h3><div class="chat" id="chat">'+(o.messages.length?o.messages.map(m=>'<div class="msg '+(m.from==="shop"?"shop":"client")+'">'+esc(m.text)+"<small>"+(m.from==="shop"?"Магазин":"Покупатель")+" · "+esc(fmt(m.at))+"</small></div>").join(""):'<span style="color:var(--muted)">Сообщений нет.</span>')+"</div>"+
     '<form class="send" id="f-reply"><input id="reply" autocomplete="off" placeholder="Ответ покупателю" aria-label="Ответ покупателю"><button class="btn" type="submit" id="reply-send">Отправить</button></form></div>';
