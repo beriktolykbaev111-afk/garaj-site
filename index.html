@@ -84,7 +84,7 @@ button,input,select{font:inherit;color:inherit}
 .steps{display:flex;gap:6px;flex-wrap:wrap;padding-top:16px}
 .steps span{font-size:13px;padding:5px 10px;border-radius:99px;background:var(--soft);color:var(--muted)}
 .steps span.on{background:var(--brand);color:var(--brand-ink);font-weight:700}
-.navrow{display:flex;gap:10px;flex-wrap:wrap;align-self:stretch}
+.navrow{display:flex;gap:10px;flex-wrap:wrap;align-self:stretch;justify-content:space-between}
 .back{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--link);color:var(--link);border-radius:12px;font-weight:700;font-size:17px;cursor:pointer;padding:8px 16px 8px 12px;min-height:46px}
 .back .ar{font-size:22px;line-height:1}
 .groups{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
@@ -161,7 +161,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
   </div>
 </header>
 <div class="mycar hidden" id="mycar">
-  <div class="mycar-in"><svg><use href="#car"/></svg><b id="mycar-name"></b><button class="chgcar" data-act="pick" id="mycar-change" data-t="change">Другая машина</button></div>
+  <div class="mycar-in"><svg><use href="#car"/></svg><b id="mycar-name"></b></div>
 </div>
 
 <main class="wrap" id="main">
@@ -185,13 +185,13 @@ a.btn{display:block;text-align:center;text-decoration:none}
 
 <section id="v-car" class="stack hidden">
   <div class="steps" id="steps"></div>
-  <div class="navrow"><button class="back" data-act="back" data-v="home" id="b-carback"><span class="ar">←</span> <span data-t="back">Назад</span></button><button class="back home" data-act="home" id="h-carback"><span class="ar">⌂</span> <span data-t="toHome">На главную</span></button></div>
+  <div class="navrow"><button class="back" data-act="back" data-v="home" id="b-carback"><span class="ar">←</span> <span data-t="back">Назад</span></button><button class="back home" data-act="home" id="h-carback"><svg class="hico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg> <span data-t="toHome">На главную</span></button></div>
   <h2 id="car-title"></h2>
   <div id="car-body" class="stack"></div>
 </section>
 
 <section id="v-vin" class="stack hidden">
-  <div class="navrow"><button class="back" data-act="back" data-v="home" id="b-vinback"><span class="ar">←</span> <span data-t="back">Назад</span></button><button class="back home" data-act="home" id="h-vinback"><span class="ar">⌂</span> <span data-t="toHome">На главную</span></button></div>
+  <div class="navrow"><button class="back" data-act="back" data-v="home" id="b-vinback"><span class="ar">←</span> <span data-t="back">Назад</span></button><button class="back home" data-act="home" id="h-vinback"><svg class="hico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg> <span data-t="toHome">На главную</span></button></div>
   <h2 data-t="vinH">Введите VIN машины</h2>
   <div class="box">
     <b data-t="vinWhere">Где найти VIN</b>
@@ -206,20 +206,20 @@ a.btn{display:block;text-align:center;text-decoration:none}
 </section>
 
 <section id="v-parts" class="stack hidden">
-  <div class="navrow"><button class="back" data-act="back" data-v="home" id="b-partsback"><span class="ar">←</span> <span data-t="back">Назад</span></button><button class="back home" data-act="home" id="h-partsback"><span class="ar">⌂</span> <span data-t="toHome">На главную</span></button></div>
+  <div class="navrow"><button class="back" data-act="back" data-v="home" id="b-partsback"><span class="ar">←</span> <span data-t="back">Назад</span></button><button class="back home" data-act="home" id="h-partsback"><svg class="hico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg> <span data-t="toHome">На главную</span></button></div>
   <h2 id="parts-title"></h2>
   <div class="cats" id="cats"></div>
   <div id="parts-list" class="stack"></div>
 </section>
 
 <section id="v-cart" class="stack hidden">
-  <div class="navrow"><button class="back" data-act="back" data-v="home" id="b-cartback"><span class="ar">←</span> <span data-t="back">Назад</span></button><button class="back home" data-act="home" id="h-cartback"><span class="ar">⌂</span> <span data-t="toHome">На главную</span></button></div>
+  <div class="navrow"><button class="back" data-act="back" data-v="home" id="b-cartback"><span class="ar">←</span> <span data-t="back">Назад</span></button><button class="back home" data-act="home" id="h-cartback"><svg class="hico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg> <span data-t="toHome">На главную</span></button></div>
   <h2 data-t="cartH">Ваш заказ</h2>
   <div id="cart-body" class="stack"></div>
 </section>
 
 <section id="v-help" class="stack hidden">
-  <div class="navrow"><button class="back" data-act="back" data-v="home" id="b-helpback"><span class="ar">←</span> <span data-t="back">Назад</span></button><button class="back home" data-act="home" id="h-helpback"><span class="ar">⌂</span> <span data-t="toHome">На главную</span></button></div>
+  <div class="navrow"><button class="back" data-act="back" data-v="home" id="b-helpback"><span class="ar">←</span> <span data-t="back">Назад</span></button><button class="back home" data-act="home" id="h-helpback"><svg class="hico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg> <span data-t="toHome">На главную</span></button></div>
   <h2 data-t="helpH">Поможем подобрать</h2>
   <p class="meta" data-t="helpP">Ответьте на три простых вопроса, и мы найдём деталь сами.</p>
   <form id="f-help" class="stack">
@@ -246,11 +246,11 @@ a.btn{display:block;text-align:center;text-decoration:none}
 </section>
 
 <section id="v-order" class="stack hidden">
-  <div class="navrow"><button class="back" data-act="back" data-v="orders" id="b-orderback"><span class="ar">←</span> <span data-t="back">Назад</span></button><button class="back home" data-act="home" id="h-orderback"><span class="ar">⌂</span> <span data-t="toHome">На главную</span></button></div>
+  <div class="navrow"><button class="back" data-act="back" data-v="orders" id="b-orderback"><span class="ar">←</span> <span data-t="back">Назад</span></button><button class="back home" data-act="home" id="h-orderback"><svg class="hico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg> <span data-t="toHome">На главную</span></button></div>
   <div id="order-body" class="stack"></div>
 </section>
 <section id="v-orders" class="stack hidden">
-  <div class="navrow"><button class="back" data-act="back" data-v="home" id="b-ordersback"><span class="ar">←</span> <span data-t="back">Назад</span></button><button class="back home" data-act="home" id="h-ordersback"><span class="ar">⌂</span> <span data-t="toHome">На главную</span></button></div>
+  <div class="navrow"><button class="back" data-act="back" data-v="home" id="b-ordersback"><span class="ar">←</span> <span data-t="back">Назад</span></button><button class="back home" data-act="home" id="h-ordersback"><svg class="hico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg> <span data-t="toHome">На главную</span></button></div>
   <h2 data-t="myOrders">Мои заказы</h2>
   <div id="orders-body" class="stack"></div>
 </section>
@@ -258,7 +258,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
 <footer style="text-align:center;padding:0 16px 120px;font-size:13px"><a href="admin.html" id="to-admin" style="color:var(--muted)">Вход для магазина</a></footer>
 <div class="dock hidden" id="dock"><button class="btn order wide" data-act="go" data-v="cart" id="dock-btn"></button></div>
 
-<script src="store.js?v=1797259440"></script>
+<script src="store.js?v=1797259554"></script>
 <script>
 {
 "use strict";
@@ -269,7 +269,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
              или ступени по цене: [[5000,40],[20000,30],[Infinity,20]]
    round   — до скольких тенге округлять цену вверх                  */
 function noImg(){return '<div class="pimg noimg"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>'+esc(t("noPhoto"))+'</span></div>';}
-const APP_VER="1797259440";
+const APP_VER="1797259554";
 if(/github\.io|garaj\.kz/.test(location.host))fetch("version.json?"+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j&&j.v&&j.v!==APP_VER&&!/[?&]v=/.test(location.search+"")){location.replace(location.pathname+"?v="+j.v+location.hash);}else if(j&&j.v&&j.v!==APP_VER&&location.search.indexOf("v="+j.v)<0){location.replace(location.pathname+"?v="+j.v+location.hash);}}).catch(()=>{});
 const IMG_BASE="https://minio.demo-bauten.kz/";
 const CFG={shop:"Garaj.kz",markup:0,round:1,catalog:"catalog.json",pay:["online"]};
