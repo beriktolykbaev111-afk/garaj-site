@@ -274,7 +274,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
 <footer style="text-align:center;padding:0 16px 120px;font-size:13px"><a href="admin.html" id="to-admin" style="color:var(--muted)">Вход для магазина</a></footer>
 <div class="dock hidden" id="dock"><button class="btn order wide" data-act="go" data-v="cart" id="dock-btn"></button></div>
 
-<script src="store.js?v=1797265080"></script>
+<script src="store.js?v=1797266508"></script>
 <script>
 {
 "use strict";
@@ -285,7 +285,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
              или ступени по цене: [[5000,40],[20000,30],[Infinity,20]]
    round   — до скольких тенге округлять цену вверх                  */
 function noImg(){return '<div class="pimg noimg"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>'+esc(t("noPhoto"))+'</span></div>';}
-const APP_VER="1797265080";
+const APP_VER="1797266508";
 if(/github\.io|garaj\.kz/.test(location.host))fetch("version.json?"+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j&&j.v&&j.v!==APP_VER&&!/[?&]v=/.test(location.search+"")){location.replace(location.pathname+"?v="+j.v+location.hash);}else if(j&&j.v&&j.v!==APP_VER&&location.search.indexOf("v="+j.v)<0){location.replace(location.pathname+"?v="+j.v+location.hash);}}).catch(()=>{});
 const IMG_BASE="https://minio.demo-bauten.kz/";
 const CFG={shop:"Garaj.kz",markup:0,round:1,catalog:"catalog.json",pay:["online"]};
@@ -644,7 +644,7 @@ function diffNote(x,same){const mine=varWords(x),others=same.filter(y=>y!==x).ma
   if(same.some(y=>ek(y)!==ek(x))&&(x.ecodes||[]).length){const c=x.ecodes;return t("forEng")+" "+c.slice(0,4).join(", ")+(c.length>4?t("andMore")+(c.length-4):"");}
   return t("varSeries");}
 /* положение детали (сторона, ось, верх/низ) и единица продажи из данных Bauten */
-function dName(it){if(!it.pos)return String(it.n||"");return (it.nb||it.n)+" "+it.pos;}
+function dName(it){const n=it.pos?(it.nb||it.n)+" "+it.pos:String(it.n||"");return n.replace(/\s+ЭСФ(?![а-яё])/g,"").replace(/\s+для ДВС$/,"");}
 function unitTxt(it){return it.unit?t("per")+" "+it.unit:"";}
 function posRank(p){p=p||"";let r=0;if(/передн/.test(p))r+=0;else if(/задн/.test(p))r+=40;else r+=80;if(/верхн/.test(p))r+=1;if(/нижн/.test(p))r+=2;if(/лев\//.test(p))r+=0;else if(/лев/.test(p))r+=4;else if(/прав/.test(p))r+=8;return r;}
 function renderParts(){
