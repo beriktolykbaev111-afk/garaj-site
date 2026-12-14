@@ -275,7 +275,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
 <footer style="text-align:center;padding:0 16px 120px;font-size:13px"><a href="admin.html" id="to-admin" style="color:var(--muted)">Вход для магазина</a></footer>
 <div class="dock hidden" id="dock"><button class="btn order wide" data-act="go" data-v="cart" id="dock-btn"></button></div>
 
-<script src="store.js?v=1797269934"></script>
+<script src="store.js?v=1797270790"></script>
 <script>
 {
 "use strict";
@@ -286,7 +286,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
              или ступени по цене: [[5000,40],[20000,30],[Infinity,20]]
    round   — до скольких тенге округлять цену вверх                  */
 function noImg(){return '<div class="pimg noimg"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>'+esc(t("noPhoto"))+'</span></div>';}
-const APP_VER="1797269934";
+const APP_VER="1797270790";
 if(/github\.io|garaj\.kz/.test(location.host))fetch("version.json?"+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j&&j.v&&j.v!==APP_VER&&!/[?&]v=/.test(location.search+"")){location.replace(location.pathname+"?v="+j.v+location.hash);}else if(j&&j.v&&j.v!==APP_VER&&location.search.indexOf("v="+j.v)<0){location.replace(location.pathname+"?v="+j.v+location.hash);}}).catch(()=>{});
 const IMG_BASE="https://minio.demo-bauten.kz/";
 const CFG={shop:"Garaj.kz",markup:0,round:1,catalog:"catalog.json",pay:["online"]};
@@ -741,6 +741,11 @@ function renderParts(){
     for(const o of (it.oem||[])){const k=nm+"|"+o;if(byO[k]!==undefined){gidx=byO[k];break;}}
     if(gidx<0){gidx=groups.length;groups.push([]);}
     groups[gidx].push(it);for(const o of (it.oem||[]))byO[nm+"|"+o]=gidx;}
+  /* деталь без размера с тем же OEM, что у карточки одного размера, это та же деталь: в ту карточку */
+  const oemsOf=g=>new Set([].concat(...g.map(x=>(x.oem||[]).concat(window.normOem?[window.normOem(x.a)]:[]))).map(o=>window.normOem?window.normOem(o):o));
+  for(let i=groups.length-1;i>=0;i--){const g=groups[i];if(!g.length||g.some(x=>szRank(x)>=0||spOf(x)))continue;const os=oemsOf(g);if(!os.size)continue;
+    const j=groups.findIndex((h,k)=>k!==i&&h.length&&dName(h[0]).toLowerCase()===dName(g[0]).toLowerCase()&&new Set(h.map(szRank)).size===1&&[...oemsOf(h)].some(o=>os.has(o)));
+    if(j>=0){groups[j].push(...g);groups.splice(i,1);}}
   for(const g of groups)g.sort((x,y)=>(price(x)||1e12)-(price(y)||1e12));
   /* карточки одной детали подряд по размеру: STD, +0.25, +0.50 … */
   groups.sort((a,b)=>dName(a[0]).localeCompare(dName(b[0]),"ru")||szRank(a[0])-szRank(b[0]));
@@ -751,6 +756,7 @@ function renderParts(){
     const ev=evOf(it);if(ev&&sib.every(x=>evOf(x[0])!==ev))out.push(t("forEng")+" "+ev);
     else{const he=headEng(it);if(he&&sib.every(x=>headEng(x[0])!==he))out.push(t("madeFor")+" "+he);}
     const others=[].concat(...sib.map(x=>apList(x[0])));const ap=apShort(it,others);if(ap)out.push(t("onlyFor")+" "+ap);
+    else{const mine=apList(it).slice().sort().join("|");if(mine&&sib.every(x=>apList(x[0]).slice().sort().join("|")!==mine))out.push(t("onlyFor")+" "+apShort(it));}
     const ek=y=>(y.ecodes||[]).slice().sort().join(",");if(!out.length&&sib.every(x=>ek(x[0])!==ek(it))&&(it.ecodes||[]).length)out.push(t("forEng")+" "+it.ecodes.slice(0,4).join(", "));
     if(!out.length&&(it.oem||[]).length&&sib.every(x=>(x[0].oem||[])[0]!==it.oem[0]))out.push("OEM "+it.oem[0]);
     if(!out.length&&(it.om||1)!==(sib[0][0].om||1))out.push(t("soldBy").replace("{n}",it.om||1));

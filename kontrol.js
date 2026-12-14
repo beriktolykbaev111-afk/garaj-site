@@ -20,12 +20,12 @@ async function kontrol(opts){
         const arts=[...document.querySelectorAll("#parts-list article.item")];R.cards+=arts.length;
         const seen={};
         for(const a of arts){
-          const h=a.querySelector("h3").textContent.trim();const hasDiff=!!a.querySelector(".diff");if(hasDiff&&/Поставщик пишет одинаково/.test(a.querySelector(".diff").textContent))R.sameText++;const fl=a.querySelector(".fit");if(fl&&/Для двигателя|двигателю/.test(fl.textContent)&&!/\(/.test(fl.textContent))R.engNoCode++;
+          const h=a.querySelector("h3").textContent.trim();const hasDiff=!!a.querySelector(".diff")&&!/Поставщик пишет одинаково/.test(a.querySelector(".diff").textContent);if(a.querySelector(".diff")&&/Поставщик пишет одинаково/.test(a.querySelector(".diff").textContent))R.sameText++;const fl=a.querySelector(".fit");if(fl&&/Для двигателя|двигателю/.test(fl.textContent)&&!/\(/.test(fl.textContent))R.engNoCode++;
           (seen[h]=seen[h]||[]).push(hasDiff);
           if(a.querySelector(".price")&&!a.querySelector(".pimg"))R.noPhotoNoStub++;
           if(/(^|[^0-9])(1|[2-4]) брендов|(^|[^1])1 бренда|(^|[^1])[2-4] бренд(?![а-я])/.test(a.textContent)){R.badPlural++;push("badPlural",h);}
         }
-        for(const h in seen)if(seen[h].length>1&&seen[h].some(x=>!x)){R.dupNoDiff++;push("dupNoDiff",c.id+" "+e+" · "+h);}
+        for(const h in seen)if(seen[h].length>1&&seen[h].some(x=>!x)){R.dupNoDiff++;R.byCat=R.byCat||{};R.byCat[cat]=(R.byCat[cat]||0)+1;push("dupNoDiff",c.id+" "+e+" · "+h);}
       }
     }
   }
