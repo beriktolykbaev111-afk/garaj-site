@@ -273,7 +273,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
 <footer style="text-align:center;padding:0 16px 120px;font-size:13px"><a href="admin.html" id="to-admin" style="color:var(--muted)">Вход для магазина</a></footer>
 <div class="dock hidden" id="dock"><button class="btn order wide" data-act="go" data-v="cart" id="dock-btn"></button></div>
 
-<script src="store.js?v=1797262568"></script>
+<script src="store.js?v=1797262654"></script>
 <script>
 {
 "use strict";
@@ -284,7 +284,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
              или ступени по цене: [[5000,40],[20000,30],[Infinity,20]]
    round   — до скольких тенге округлять цену вверх                  */
 function noImg(){return '<div class="pimg noimg"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>'+esc(t("noPhoto"))+'</span></div>';}
-const APP_VER="1797262568";
+const APP_VER="1797262654";
 if(/github\.io|garaj\.kz/.test(location.host))fetch("version.json?"+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j&&j.v&&j.v!==APP_VER&&!/[?&]v=/.test(location.search+"")){location.replace(location.pathname+"?v="+j.v+location.hash);}else if(j&&j.v&&j.v!==APP_VER&&location.search.indexOf("v="+j.v)<0){location.replace(location.pathname+"?v="+j.v+location.hash);}}).catch(()=>{});
 const IMG_BASE="https://minio.demo-bauten.kz/";
 const CFG={shop:"Garaj.kz",markup:0,round:1,catalog:"catalog.json",pay:["online"]};
@@ -616,8 +616,8 @@ function mktHtml(it){if(!S.car||!it.mkt||!it.mkt[S.car.id])return "";return '<di
 function posHtml(it){const n=String(it.n||"");const p=POS.filter(x=>x[0].test(n)).map(x=>t(x[1]));return p.length?'<div class="posl">'+p.map(x=>'<span class="pos">'+esc(x)+"</span>").join("")+"</div>":"";}
 function stockText(it){return it.s===0?t("byOrder"):t("inStock");}
 /* один бренд дважды в карточке: показываем, чем варианты отличаются (артикул и пометка из описания) */
-function seg0(it){return String(it.fittext||"").split("●")[0].toLowerCase();}
-function varWords(it){const f=seg0(it),out=[];let m;const re=/\(([^)]{2,30})\)/g;while((m=re.exec(f)))out.push(m[1].trim());
+function seg0(it){return String(it.fittext||"").split(/●|\n|\s{2,}/)[0].toLowerCase();}
+function varWords(it){const f=seg0(it),out=[];let m;const re=/\(([^)]{2,30})\)/g;while((m=re.exec(f)))if(!/рестайл|^\d|[*×]/.test(m[1]))out.push(m[1].trim());
   for(const w of ["комплект","к-т","2 шт","усилен","удлин","спорт","газов","масл","левый","правый","левая","правая"])if(f.indexOf(w)>=0)out.push(w);return out;}
 function diffNote(x,same){const mine=varWords(x),others=same.filter(y=>y!==x).map(varWords);
   const d=mine.filter(w=>others.every(o=>o.indexOf(w)<0));
