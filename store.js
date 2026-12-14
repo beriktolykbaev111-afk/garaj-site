@@ -91,7 +91,7 @@ async function api(path,opt){opt=opt||{};const tk=await authToken();
   if(!r.ok){const e=new Error((d&&d.message)||("HTTP "+r.status));e.status=r.status;throw e;}return d;}
 const rpc=(fn,args)=>api("rpc/"+fn,{method:"POST",body:args||{}});
 const enc=encodeURIComponent;
-const PCOLS="key,a,n,b,p,s,cat,e,fit,oem,oem_mid,fittext,cartext,sup,ecodes,img";
+const PCOLS="key,a,n,b,p,s,cat,e,fit,oem,oem_mid,fittext,cartext,sup,ecodes,img,beng";
 const SUPCACHE={};
 async function supNames(){if(!SUPCACHE.list){try{SUPCACHE.list=await rpc("public_suppliers");}catch(e){SUPCACHE.list=[];}}const m={};for(const x of SUPCACHE.list)m[x.id]=x.name;return m;}
 async function shopItems(rows){const need=rows.some(r=>r.sup);const names=need?await supNames():{};
