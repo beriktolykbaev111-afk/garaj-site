@@ -23,7 +23,7 @@ async function kontrol(opts){
           const h=a.querySelector("h3").textContent.trim();const hasDiff=!!a.querySelector(".diff");
           (seen[h]=seen[h]||[]).push(hasDiff);
           if(a.querySelector(".price")&&!a.querySelector(".pimg"))R.noPhotoNoStub++;
-          if(/\b[5-9]\d* брендов|\b[2-4] брендов|\b1 брендов/.test(a.textContent)){R.badPlural++;push("badPlural",h);}
+          if(/(^|[^0-9])(1|[2-4]) брендов|(^|[^1])1 бренда|(^|[^1])[2-4] бренд(?![а-я])/.test(a.textContent)){R.badPlural++;push("badPlural",h);}
         }
         for(const h in seen)if(seen[h].length>1&&seen[h].some(x=>!x)){R.dupNoDiff++;push("dupNoDiff",c.id+" "+e+" · "+h);}
       }
@@ -31,7 +31,7 @@ async function kontrol(opts){
   }
   /* положение: у деталей, где оно бывает, а в названии нет */
   const POSN=/амортиз|наконечник|стойка стабил|сайлентблок|шаров|опора двиг|подушк|рычаг|ступиц|шрус|привод|колодк/i;
-  for(const it of ITEMS){if(POSN.test(it.n||"")&&!it.pos&&!/(передн|задн|лев|прав|верхн|нижн|наруж|внутрен)/i.test(it.n||"")){R.posMissing++;push("posMissing",it.a+" "+it.n);}
+  for(const it of ITEMS){if(POSN.test(it.n||"")&&!/сальник|натяжител|подшипник/i.test(it.n||"")&&!it.pos&&!/(передн|задн|лев|прав|верхн|нижн|наруж|внутрен)/i.test(it.n||"")){R.posMissing++;push("posMissing",it.a+" "+it.n);}
     if(price(it)&&!it.unit)R.priceNoUnit++;}
   const k=JSON.parse(keepS);Object.assign(S,k);
   return R;
