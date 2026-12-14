@@ -5,7 +5,7 @@
 async function kontrol(opts){
   const {S,CAR_BY_ID,ITEMS}=window.__G();
   opts=opts||{};const lim=opts.cars||1e9;
-  const R={screens:0,cards:0,dupNoDiff:0,priceNoUnit:0,posMissing:0,badPlural:0,noPhotoNoStub:0,blindEngine:0,ex:{dupNoDiff:[],posMissing:[],badPlural:[]}};
+  const R={screens:0,cards:0,dupNoDiff:0,priceNoUnit:0,posMissing:0,badPlural:0,sameText:0,engNoCode:0,noPhotoNoStub:0,blindEngine:0,ex:{dupNoDiff:[],posMissing:[],badPlural:[]}};
   const push=(k,v)=>{if(R.ex[k]&&R.ex[k].length<15)R.ex[k].push(v);};
   const cars=Object.values(CAR_BY_ID).filter(c=>c.n>0).slice(0,lim);
   const keepS=JSON.stringify({car:S.car,cat:S.cat,sub:S.sub,q:S.q,shown:S.shown,view:S.view});
@@ -20,7 +20,7 @@ async function kontrol(opts){
         const arts=[...document.querySelectorAll("#parts-list article.item")];R.cards+=arts.length;
         const seen={};
         for(const a of arts){
-          const h=a.querySelector("h3").textContent.trim();const hasDiff=!!a.querySelector(".diff");
+          const h=a.querySelector("h3").textContent.trim();const hasDiff=!!a.querySelector(".diff");if(hasDiff&&/Поставщик пишет одинаково/.test(a.querySelector(".diff").textContent))R.sameText++;const fl=a.querySelector(".fit");if(fl&&/Для двигателя|двигателю/.test(fl.textContent)&&!/\(/.test(fl.textContent))R.engNoCode++;
           (seen[h]=seen[h]||[]).push(hasDiff);
           if(a.querySelector(".price")&&!a.querySelector(".pimg"))R.noPhotoNoStub++;
           if(/(^|[^0-9])(1|[2-4]) брендов|(^|[^1])1 бренда|(^|[^1])[2-4] бренд(?![а-я])/.test(a.textContent)){R.badPlural++;push("badPlural",h);}
