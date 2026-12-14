@@ -125,7 +125,7 @@ select,.send input{padding:10px 12px;border:1px solid var(--line);border-radius:
   </section>
 </main>
 
-<script src="store.js?v=1797266508"></script>
+<script src="store.js?v=1797267662"></script>
 <script>
 {
 const Store=window.GarejStore;
@@ -164,6 +164,7 @@ function renderDetail(){
     '<div class="row"><label for="st">Статус</label><select id="st">'+(o.type==="order"&&o.status==="await_pay"?["await_pay","cancel"]:ORDER.filter(s=>o.type!=="order"||s!=="await_pay")).map(s=>'<option value="'+s+'"'+(s===o.status?" selected":"")+">"+esc(ST[s])+"</option>").join("")+"</select></div>"+
     '<div class="kv"><span>Создан</span><div>'+esc(fmt(o.created))+'</div><span>Покупатель</span><div>'+esc(o.customer.name)+'</div><span>Телефон</span><div><a href="tel:'+esc(o.customer.phone.replace(/[^\d+]/g,""))+'">'+esc(o.customer.phone)+"</a></div>"+
     (o.car?'<span>Машина</span><div>'+esc(o.car)+(o.car_info&&o.car_info.mkt?" · сборка: "+esc(MKT[o.car_info.mkt]||o.car_info.mkt):"")+(o.car_info&&o.type==="order"&&!o.car_info.eng?' <span class="warn">двигатель не выбран</span>':"")+"</div>":"")+
+    (o.type==="order"&&(o.items||[]).some(it=>/поршн|поршен|кольца поршн|гильз|вкладыш|полукольц|клапан (впуск|выпуск)|направляющ|колпачк|распредел|распредвал|прокладка гбц|ремкомплект/i.test(it.n||""))?'<span>Внимание</span><div><b style="color:#b45309">Проверить по VIN перед отправкой</b> (в заказе детали двигателя)</div>':"")+
     (o.type==="order"?'<span>VIN</span><div>'+(o.vin?'<b>'+esc(o.vin)+'</b> <a class="btn small" target="_blank" rel="noopener" href="https://existru.acat.online/catalogs/search?text='+encodeURIComponent(o.vin)+'">Проверить по VIN ↗</a><br><small style="color:var(--muted)">Откроется оригинальный каталог (Exist / acat). Сверьте OEM деталей ниже с номерами в каталоге.</small>':'<span class="warn">не указан</span> <small style="color:var(--muted)">попросите VIN в переписке, если деталь зависит от двигателя или сборки</small>')+"</div>":"")+
     (o.delivery?'<span>Получение</span><div>'+esc(o.delivery.how==="deliv"?"Доставка: "+o.delivery.address:"Самовывоз")+"</div>":"")+
     (o.payment?'<span>Оплата</span><div>'+esc(PAY[o.payment.method]||o.payment.method)+(o.payment.paidAt?" · оплачено "+fmt(o.payment.paidAt):"")+"</div>":"")+
