@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Garaj.kz — кабинет поставщика</title>
+<meta name="claude:search" content="Кабинет поставщика площадки автозапчастей: регистрация компании, после одобрения магазином поставщик добавляет свои запчасти с ценой, остатком, разделом и машинами, к которым они подходят, и видит заказы на свои товары. Светлый интерфейс с бирюзовой шапкой.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f6f7f5;--card:#fff;--ink:#14201f;--muted:#55625f;--line:#dde3e1;--brand:#0e4a48;--ok:#1a7a3a;--bad:#b42318;--soft:#e9f0ee;--display:"Rubik",system-ui,"Segoe UI",Roboto,Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.2}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.top{background:var(--brand);color:#fff}
+.top-in{max-width:1000px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font-size:20px;flex:1}
+.top a{color:inherit}
+.tabs{display:flex;gap:6px}
+.tabs button,.out{background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;min-height:44px}
+.tabs button[aria-pressed="true"]{background:#fff;color:var(--brand)}
+main{max-width:1000px;margin:0 auto;padding:16px;display:grid;gap:16px}
+.test{background:#fff4dc;border:1px solid #f1d49a;color:#5c3a00;border-radius:12px;padding:10px 14px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-weight:600;font-size:14px}
+.field input,.field select,.field textarea{padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);width:100%;min-height:44px}
+.btn{background:var(--brand);color:#fff;border:0;border-radius:10px;padding:12px 18px;font-weight:700;cursor:pointer;min-height:44px}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:var(--card);color:var(--bad);border:1px solid var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--brand);background:var(--soft);color:var(--brand);border-radius:99px;padding:6px 10px;font-size:14px;font-weight:600;cursor:pointer}
+.err{color:var(--bad);font-weight:600}
+.okmsg{color:var(--ok);font-weight:600}
+body.local .dbonly{display:none!important}
+.meta{color:var(--muted);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700;background:var(--soft);color:var(--brand);white-space:nowrap}
+.pill.off{background:#fbe9e7;color:var(--bad)}.pill.on{background:#e3f1e7;color:var(--ok)}
+.empty{color:var(--muted);border:1px dashed var(--line);border-radius:12px;padding:16px;background:var(--card)}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <h1><a href="index.html" style="text-decoration:none">Garaj.kz</a> · кабинет поставщика</h1>
+    <div class="tabs hidden" id="tabs" role="group" aria-label="Разделы">
+      <button data-tab="products" aria-pressed="true" id="t-products">Мои товары</button>
+      <button data-tab="orders" aria-pressed="false" id="t-orders">Заказы</button>
+    </div>
+    <button class="out hidden" id="logout">Выйти</button>
+  </div>
+</header>
+<main>
+  <div class="test hidden" id="testnote">Тестовый режим: регистрация и товары хранятся только в этом браузере. После подключения базы вход будет по почте и паролю.</div>
+
+  <!-- вход и регистрация -->
+  <section id="p-auth" class="grid hidden" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start">
+    <form class="card" id="f-reg">
+      <h2>Стать поставщиком</h2>
+      <p class="meta" style="margin:0">Заполните заявку. Магазин проверит её и откроет доступ, после этого вы сможете выставлять свои запчасти.</p>
+      <div class="field"><label for="r-company">Компания или ИП</label><input id="r-company" required></div>
+      <div class="field"><label for="r-bin">БИН / ИИН</label><input id="r-bin" inputmode="numeric" maxlength="12" required></div>
+      <div class="field"><label for="r-city">Город, адрес склада</label><input id="r-city" required></div>
+      <div class="field"><label for="r-name">Контактное лицо</label><input id="r-name" autocomplete="name" required></div>
+      <div class="field"><label for="r-phone">Телефон</label><input id="r-phone" type="tel" autocomplete="tel" required></div>
+      <div class="field"><label for="r-email">Почта для входа</label><input id="r-email" type="email" autocomplete="email" required></div>
+      <div class="field dbonly"><label for="r-pass">Придумайте пароль (не меньше 8 знаков)</label><input id="r-pass" type="password" autocomplete="new-password" minlength="8"></div>
+      <div class="err hidden" id="r-err"></div><div class="okmsg hidden" id="r-ok"></div>
+      <button class="btn" type="submit" id="r-send">Отправить заявку</button>
+    </form>
+    <div class="card" id="login-box">
+      <h2>Уже поставщик?</h2>
+      <div id="login-list" class="stack"></div>
+      <form id="f-login" class="stack dbonly">
+        <div class="field"><label for="l-email">Почта</label><input id="l-email" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="l-pass">Пароль</label><input id="l-pass" type="password" autocomplete="current-password" required></div>
+        <div class="err hidden" id="l-err"></div><div class="okmsg hidden" id="l-ok"></div>
+        <button class="btn" type="submit" id="l-go">Войти</button>
+        <button type="button" class="btn ghost" id="l-forgot">Забыли пароль</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ожидание одобрения -->
+  <section id="p-wait" class="card hidden"></section>
+
+  <!-- товары -->
+  <section id="p-products" class="hidden" style="display:grid;gap:16px">
+    <form class="card" id="f-prod">
+      <h2 id="pf-title">Добавить товар</h2>
+      <input type="hidden" id="pf-id">
+      <div class="grid">
+        <div class="field"><label for="pf-a">Артикул</label><input id="pf-a" required></div>
+        <div class="field"><label for="pf-b">Производитель, страна</label><input id="pf-b" placeholder="Например: KASHIYAMA, Япония" required></div>
+        <div class="field" style="grid-column:1/-1"><label for="pf-n">Название для покупателя</label><input id="pf-n" placeholder="Например: Колодки тормозные передние" required></div>
+        <div class="field" style="grid-column:1/-1"><label for="pf-oem">OEM-номера (оригинальные номера детали, через запятую)</label><input id="pf-oem" placeholder="Например: 04465-33450, 04465-06090"><span class="meta" id="pf-oemhint">По OEM-номеру подставим машины, если эта деталь уже есть на площадке.</span></div>
+        <div class="field"><label for="pf-cat">Раздел</label><select id="pf-cat"></select></div>
+        <div class="field"><label for="pf-p">Цена для покупателя, ₸</label><input id="pf-p" type="number" min="1" inputmode="numeric" required></div>
+        <div class="field"><label for="pf-q">Остаток, шт.</label><input id="pf-q" type="number" min="0" inputmode="numeric" required></div>
+      </div>
+      <div class="field"><label>Подходит к машинам</label>
+        <div class="row"><select id="pf-brand" aria-label="Марка"></select><select id="pf-model" aria-label="Модель"></select><select id="pf-gen" aria-label="Кузов"></select><button type="button" class="btn ghost" id="pf-addcar">Добавить</button></div>
+        <div class="chips" id="pf-cars"></div>
+        <input id="pf-fittext" placeholder="Если машины нет в списке, напишите: например, Mitsubishi Outlander 2012–2018" aria-label="Применяемость текстом">
+      </div>
+      <div class="err hidden" id="pf-err"></div><div class="okmsg hidden" id="pf-ok"></div>
+      <div class="row"><button class="btn" type="submit" id="pf-save">Сохранить товар</button><button class="btn ghost hidden" type="button" id="pf-cancel">Отмена</button></div>
+    </form>
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h2>Мои товары</h2><span class="meta" id="pcount"></span></div>
+      <div class="scroll" id="plist"></div>
+    </div>
+  </section>
+
+  <!-- заказы -->
+  <section id="p-orders" class="card hidden"><h2>Заказы на мои товары</h2><div id="olist"></div></section>
+</main>
+
+<script src="store.js"></script>
+<script>
+{
+const Store=window.GarejStore;
+const CATN={to:"ТО и фильтры",brakes:"Тормоза",susp:"Подвеска",steer:"Рулевое",engine:"Двигатель",timing:"Ремни, ролики, ГРМ",cool:"Охлаждение и печка",trans:"Привод и сцепление",elec:"Электрика",ign:"Зажигание",body:"Кузов и оптика",oil:"Масла и жидкости",filt:"ТО и фильтры",other:"Другое"};
+const ST={new:"Новый",await_pay:"Ждёт оплаты",paid:"Оплачен",picking:"Собираем",ready:"Готов к выдаче",sent:"Передан в доставку",done:"Выдан",cancel:"Отменён"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>String(Math.round(n||0)).replace(/\B(?=(\d{3})+(?!\d))/g," ")+" ₸";
+const fmt=iso=>{const d=new Date(iso);return d.toLocaleDateString("ru-RU")+" "+d.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});};
+let ME=null,CARS=[],CAR_BY={},FIT=[];
+
+function showOnly(id){for(const s of ["p-auth","p-wait","p-products","p-orders"])$(s).classList.toggle("hidden",s!==id);}
+async function boot(){
+  $("testnote").classList.toggle("hidden",Store.mode!=="local");
+  ME=await Store.supplierSession();
+  $("logout").classList.toggle("hidden",!ME);
+  $("tabs").classList.toggle("hidden",!(ME&&ME.status==="approved"));
+  document.body.classList.toggle("local",Store.mode==="local");
+  if(!ME){showOnly("p-auth");renderLogin();return;}
+  if(ME.none){showOnly("p-wait");$("p-wait").innerHTML="<h2>Заявки нет</h2><p>Вы вошли как "+esc(ME.email)+", но заявки поставщика с этой почтой нет. Выйдите и заполните заявку.</p>";return;}
+  if(ME.status!=="approved"){showOnly("p-wait");
+    $("p-wait").innerHTML=ME.status==="blocked"?"<h2>Доступ закрыт</h2><p>Магазин закрыл доступ для «"+esc(ME.company)+"». Свяжитесь с магазином.</p>":"<h2>Заявка на проверке</h2><p>Спасибо, «"+esc(ME.company)+"». Магазин проверит заявку и откроет доступ. Обновите страницу позже.</p>";return;}
+  tab("products");
+}
+async function renderLogin(){
+  if(Store.mode!=="local"){$("login-list").innerHTML="";return;}
+  const l=await Store.listSuppliers();
+  $("login-list").innerHTML=Store.mode==="local"?(l.length?'<p class="meta">Тестовый вход: выберите компанию.</p>'+l.map(x=>'<button class="btn ghost" data-login="'+x.id+'">'+esc(x.company)+"</button>").join(""):'<p class="meta">Пока нет зарегистрированных поставщиков.</p>'):"";
+}
+function tab(v){for(const b of document.querySelectorAll("[data-tab]"))b.setAttribute("aria-pressed",b.getAttribute("data-tab")===v);showOnly(v==="orders"?"p-orders":"p-products");if(v==="orders")renderOrders();else renderProducts();}
+
+/* ---- машины из каталога площадки ---- */
+async function loadCars(){try{CARS=await Store.catalogCars();}catch(e){CARS=[];}for(const c of CARS)CAR_BY[c.id]=c;fillBrands();}
+function opts(list,ph){return '<option value="">'+esc(ph)+"</option>"+list.map(v=>'<option value="'+esc(v)+'">'+esc(v)+"</option>").join("");}
+function fillBrands(){$("pf-brand").innerHTML=opts([...new Set(CARS.map(c=>c.brand))].sort(),"Марка");$("pf-model").innerHTML=opts([],"Модель");$("pf-gen").innerHTML='<option value="">Кузов</option>';}
+$("pf-brand").addEventListener("change",()=>{const b=$("pf-brand").value;$("pf-model").innerHTML=opts([...new Set(CARS.filter(c=>c.brand===b).map(c=>c.model))].sort(),"Модель");$("pf-gen").innerHTML='<option value="">Кузов</option>';});
+$("pf-model").addEventListener("change",()=>{const b=$("pf-brand").value,m=$("pf-model").value;$("pf-gen").innerHTML='<option value="">Кузов</option>'+CARS.filter(c=>c.brand===b&&c.model===m).sort((x,y)=>y.a-x.a).map(c=>'<option value="'+esc(c.id)+'">'+esc(c.gen+", "+c.a+"–"+c.b)+"</option>").join("");});
+$("pf-addcar").addEventListener("click",()=>{const id=$("pf-gen").value;if(id&&FIT.indexOf(id)<0)FIT.push(id);else if(!id&&$("pf-model").value){for(const c of CARS)if(c.brand===$("pf-brand").value&&c.model===$("pf-model").value&&FIT.indexOf(c.id)<0)FIT.push(c.id);}renderFit();});
+function carLabel(id){const c=CAR_BY[id];return c?c.brand+" "+c.model+" "+c.gen+", "+c.a+"–"+c.b:id;}
+function renderFit(){$("pf-cars").innerHTML=FIT.map(id=>'<button type="button" class="chip" data-unfit="'+esc(id)+'" title="Убрать">'+esc(carLabel(id))+" ×</button>").join("");}
+
+/* ---- товары ---- */
+function resetForm(){$("f-prod").reset();$("pf-id").value="";FIT=[];renderFit();$("pf-title").textContent="Добавить товар";$("pf-cancel").classList.add("hidden");}
+async function renderProducts(){
+  const l=(await Store.myProducts(ME.id)).sort((a,b)=>b.id-a.id);
+  $("pcount").textContent=l.length+" шт.";
+  $("plist").innerHTML=l.length?"<table><thead><tr><th>Артикул</th><th>Товар</th><th>Цена</th><th>Остаток</th><th>Машины</th><th></th></tr></thead><tbody>"+l.map(p=>"<tr><td><b>"+esc(p.a)+"</b>"+((p.oem||[]).length?'<br><span class="meta">OEM '+esc(p.oem.join(", "))+"</span>":"")+"</td><td>"+esc(p.n)+'<br><span class="meta">'+esc(p.b+" · "+(CATN[p.cat]||""))+'</span></td><td class="n">'+money(p.p)+'</td><td class="n">'+p.q+'</td><td class="meta">'+esc((p.fit||[]).map(carLabel).slice(0,2).join("; ")+((p.fit||[]).length>2?" и ещё "+((p.fit||[]).length-2):"")+(p.fittext?" "+p.fittext:""))+'</td><td><div class="row"><span class="pill '+(p.status==="active"&&p.q>0?"on":"off")+'">'+(p.status!=="active"?"Скрыт":p.q>0?"На сайте":"Нет остатка")+'</span><button class="btn ghost" data-edit="'+p.id+'">Изменить</button><button class="btn ghost" data-toggle="'+p.id+'">'+(p.status==="active"?"Скрыть":"Показать")+'</button><button class="btn danger" data-del="'+p.id+'">Удалить</button></div></td></tr>').join("")+"</tbody></table>":'<div class="empty">Товаров пока нет. Добавьте первый товар формой выше.</div>';
+}
+$("pf-cat").innerHTML=Object.entries(CATN).map(([k,v])=>'<option value="'+k+'">'+esc(v)+"</option>").join("");
+$("f-prod").addEventListener("submit",async ev=>{ev.preventDefault();
+  const d={oem:oemList(),id:$("pf-id").value||undefined,a:$("pf-a").value.trim(),b:$("pf-b").value.trim(),n:$("pf-n").value.trim(),cat:$("pf-cat").value,p:+$("pf-p").value,q:+$("pf-q").value,fit:FIT.slice(),fittext:$("pf-fittext").value.trim()};
+  let err="";if(!d.a||!d.n||!d.b)err="Заполните артикул, название и производителя.";else if(!(d.p>0))err="Укажите цену.";else if(!FIT.length&&!d.fittext)err="Укажите хотя бы одну машину, к которой подходит деталь.";
+  $("pf-err").textContent=err;$("pf-err").classList.toggle("hidden",!err);if(err)return;
+  await Store.saveProduct(ME.id,d);$("pf-ok").textContent="Сохранено: "+d.n;$("pf-ok").classList.remove("hidden");setTimeout(()=>$("pf-ok").classList.add("hidden"),2500);resetForm();renderProducts();});
+$("pf-cancel").addEventListener("click",resetForm);
+function oemList(){return $("pf-oem").value.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean);}
+$("pf-oem").addEventListener("change",async()=>{const l=oemList();if(!l.length)return;const found=await Store.oemLookup(l);let added=0;for(const id of found)if(FIT.indexOf(id)<0){FIT.push(id);added++;}renderFit();
+  $("pf-oemhint").textContent=found.length?"По OEM найдено машин: "+found.length+(added?", добавлено "+added:"")+". Проверьте список ниже.":"Этого OEM на площадке ещё нет. Выберите машины вручную, и следующим поставщикам они подставятся сами.";});
+
+/* ---- заказы ---- */
+async function renderOrders(){
+  const l=await Store.supplierOrders(ME.id);
+  $("olist").innerHTML=l.length?l.map(o=>'<div class="card" style="padding:12px"><div class="row" style="justify-content:space-between"><b>Заказ №'+o.id+'</b><span class="pill">'+esc(ST[o.status]||o.status)+'</span></div><span class="meta">'+esc(fmt(o.created))+"</span><table><tbody>"+o.items.map(i=>"<tr><td><b>"+esc(i.a)+"</b></td><td>"+esc(i.n)+'</td><td class="n">'+i.q+' шт.</td><td class="n">'+money(i.p*i.q)+"</td></tr>").join("")+"</tbody></table></div>").join(""):'<div class="empty">Заказов на ваши товары пока нет.</div>';
+}
+
+document.addEventListener("click",async ev=>{
+  const t=ev.target.closest("[data-tab]");if(t){tab(t.getAttribute("data-tab"));return;}
+  const lg=ev.target.closest("[data-login]");if(lg){await Store.supplierLogin(+lg.getAttribute("data-login"));boot();return;}
+  const uf=ev.target.closest("[data-unfit]");if(uf){FIT=FIT.filter(x=>x!==uf.getAttribute("data-unfit"));renderFit();return;}
+  const ed=ev.target.closest("[data-edit]");if(ed){const p=(await Store.myProducts(ME.id)).find(x=>String(x.id)===ed.getAttribute("data-edit"));if(!p)return;
+    $("pf-id").value=p.id;$("pf-a").value=p.a;$("pf-b").value=p.b;$("pf-n").value=p.n;$("pf-cat").value=p.cat;$("pf-p").value=p.p;$("pf-q").value=p.q;$("pf-fittext").value=p.fittext||"";$("pf-oem").value=(p.oem||[]).join(", ");FIT=(p.fit||[]).slice();renderFit();
+    $("pf-title").textContent="Изменить товар";$("pf-cancel").classList.remove("hidden");$("f-prod").scrollIntoView({behavior:"smooth"});return;}
+  const tg=ev.target.closest("[data-toggle]");if(tg){const p=(await Store.myProducts(ME.id)).find(x=>String(x.id)===tg.getAttribute("data-toggle"));await Store.saveProduct(ME.id,{id:p.id,status:p.status==="active"?"hidden":"active"});renderProducts();return;}
+  const dl=ev.target.closest("[data-del]");if(dl){await Store.deleteProduct(ME.id,dl.getAttribute("data-del"));renderProducts();return;}
+});
+$("logout").addEventListener("click",async()=>{await Store.supplierLogout();boot();});
+$("f-reg").addEventListener("submit",async ev=>{ev.preventDefault();
+  const d={company:$("r-company").value.trim(),bin:$("r-bin").value.trim(),city:$("r-city").value.trim(),name:$("r-name").value.trim(),phone:$("r-phone").value.trim(),email:$("r-email").value.trim()};
+  let err="";if(!/^\d{12}$/.test(d.bin))err="БИН или ИИН — это 12 цифр.";
+  $("r-err").textContent=err;$("r-err").classList.toggle("hidden",!err);if(err)return;
+  if(Store.mode==="local"){const r=await Store.registerSupplier(d);await Store.supplierLogin(r.id);boot();return;}
+  const pw=$("r-pass").value;if(pw.length<8){$("r-err").textContent="Придумайте пароль не короче 8 знаков.";$("r-err").classList.remove("hidden");return;}
+  try{const r=await Store.registerSupplier(d,pw);if(r.confirm){$("r-ok").textContent="Заявка отправлена. На "+d.email+" пришло письмо: откройте его и нажмите ссылку, потом войдите справа.";$("r-ok").classList.remove("hidden");$("f-reg").reset();}else boot();}
+  catch(e){$("r-err").textContent=/already|exists/i.test(e.message+e.code)?"Эта почта уже зарегистрирована. Войдите справа.":"Не получилось: "+e.message;$("r-err").classList.remove("hidden");}});
+function lmsg(err,ok){$("l-err").textContent=err||"";$("l-err").classList.toggle("hidden",!err);$("l-ok").textContent=ok||"";$("l-ok").classList.toggle("hidden",!ok);}
+$("f-login").addEventListener("submit",async ev=>{ev.preventDefault();lmsg();try{await Store.supplierLogin($("l-email").value.trim(),$("l-pass").value);boot();}
+  catch(e){lmsg(/invalid/i.test(e.message+e.code)?"Неверная почта или пароль.":/confirm/i.test(e.message+e.code)?"Почта не подтверждена: откройте письмо и нажмите ссылку.":"Не получилось: "+e.message);}});
+$("l-forgot").addEventListener("click",async()=>{lmsg();const em=$("l-email").value.trim();if(!em){lmsg("Впишите почту, потом нажмите «Забыли пароль».");return;}try{await Store.resetPassword(em);lmsg("","Письмо для смены пароля отправлено на "+em+".");}catch(e){lmsg("Не получилось: "+e.message);}});
+if(Store.onChange)Store.onChange(()=>{if(ME)Store.supplierSession().then(s=>{if(s&&ME&&s.status!==ME.status)boot();});});
+
+loadCars();boot();
+}
+</script>
+</body>
+</html>
