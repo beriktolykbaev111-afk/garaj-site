@@ -10,7 +10,7 @@ async function kontrol(opts){
   const cars=Object.values(CAR_BY_ID).filter(c=>c.n>0).slice(0,lim);
   const keepS=JSON.stringify({car:S.car,cat:S.cat,sub:S.sub,q:S.q,shown:S.shown,view:S.view});
   for(const c of cars){
-    await GarejStore.carItems(c.id).then(()=>{}).catch(()=>{});
+    {const pr=lazy("car:"+c.id,()=>GarejStore.carItems(c.id));if(pr){await pr;pr.done=true;}}
     const engs=(c.engs&&c.engs.length)?c.engs.map(e=>e.c):[""];
     for(const e of engs){
       S.car={id:c.id,brand:c.brand,model:c.model,gen:c.gen,years:c.a+"–"+c.b,eng:e};S.q="";S.view="parts";S.shown=100000;S.allItems=false;
