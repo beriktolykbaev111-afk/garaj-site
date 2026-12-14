@@ -107,6 +107,7 @@ const db={
   async searchItems(q){return shopItems(await rpc("search_products",{q}));},
   async itemsByKeys(keys){if(!keys.length)return [];return shopItems(await api("products?select="+PCOLS+"&key=in.("+keys.map(k=>enc('"'+k+'"')).join(",")+")"));},
   async publicProducts(){return [];},
+  async meta(){try{const r=await api("site_meta?select=k,v");const o={};(r||[]).forEach(x=>o[x.k]=x.v);return o;}catch(e){return {};}},
   /* покупатель */
   async createOrder(o){const r=await rpc("create_order",{o});return {id:r.id,token:r.token};},
   async getOrder(id,tk){const o=await rpc("get_order",{oid:+id,tk});if(!o)return null;o.messages=msgs(o.messages);return o;},
