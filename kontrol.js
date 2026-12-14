@@ -3,6 +3,7 @@
    Проходит по всем кузовам и двигателям, рисует каждую подгруппу настоящей функцией сайта
    и считает нарушения. Возвращает сводку по правилам и примеры. */
 async function kontrol(opts){
+  const {S,CAR_BY_ID,ITEMS}=window.__G();
   opts=opts||{};const lim=opts.cars||1e9;
   const R={screens:0,cards:0,dupNoDiff:0,priceNoUnit:0,posMissing:0,badPlural:0,noPhotoNoStub:0,blindEngine:0,ex:{dupNoDiff:[],posMissing:[],badPlural:[]}};
   const push=(k,v)=>{if(R.ex[k]&&R.ex[k].length<15)R.ex[k].push(v);};
