@@ -275,7 +275,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
 <footer style="text-align:center;padding:0 16px 120px;font-size:13px"><a href="admin.html" id="to-admin" style="color:var(--muted)">Вход для магазина</a></footer>
 <div class="dock hidden" id="dock"><button class="btn order wide" data-act="go" data-v="cart" id="dock-btn"></button></div>
 
-<script src="store.js?v=1797272878"></script>
+<script src="store.js?v=1797272944"></script>
 <script>
 {
 "use strict";
@@ -286,7 +286,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
              или ступени по цене: [[5000,40],[20000,30],[Infinity,20]]
    round   — до скольких тенге округлять цену вверх                  */
 function noImg(){return '<div class="pimg noimg"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>'+esc(t("noPhoto"))+'</span></div>';}
-const APP_VER="1797272878";
+const APP_VER="1797272944";
 if(/github\.io|garaj\.kz/.test(location.host))fetch("version.json?"+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j&&j.v&&j.v!==APP_VER&&!/[?&]v=/.test(location.search+"")){location.replace(location.pathname+"?v="+j.v+location.hash);}else if(j&&j.v&&j.v!==APP_VER&&location.search.indexOf("v="+j.v)<0){location.replace(location.pathname+"?v="+j.v+location.hash);}}).catch(()=>{});
 const IMG_BASE="https://minio.demo-bauten.kz/";
 const CFG={shop:"Garaj.kz",markup:0,round:1,catalog:"catalog.json",pay:["online"]};
@@ -549,11 +549,21 @@ function matchQuery(it,words){
   }
   return hit;
 }
+/* детали двигателя: мотор из названия детали у Bauten должен быть у этого кузова; годы в названии не спорят со списком моторов */
+const ENGPART=/^поршень|^поршни|кольц[а-я]* поршн|гильз|вкладыш|полукольц|клапан (впуск|выпуск)|^впускной клапан|^выпускной клапан|направляющ[а-я]* втулк|колпачк|распредвал|прокладка гбц/i;
+function headCodes(it){const h=String(it.descr||it.fittext||"").split("●")[0].toUpperCase();const ec=it.ecodes||[];return ec.filter(c=>new RegExp("(^|[^A-Z0-9-])"+c.replace(/[-]/g,"\\-")+"(?![A-Z0-9])").test(h));}
+function engBad(it,g){if(!ENGPART.test(it.n||""))return false;const ce=((g&&g.engs)||[]).map(e=>e.c);if(!ce.length)return false;const hc=headCodes(it);
+  if(hc.length&&!hc.some(c=>ce.indexOf(c)>=0))return true;
+  /* годы: «2AZ-FE 02-06» в названии, а в списке моторов у того же кода других лет нет */
+  const h=String(it.descr||it.fittext||"").split("●")[0];for(const c of hc){if(ce.indexOf(c)<0)continue;const m=h.match(new RegExp(c.replace(/[-]/g,"\\-")+"[^●]*?\\s(\\d{2}-(?:\\d{2})?)(?=\\s|$)"));if(!m)continue;
+    const rows=(it.beng||[]).filter(b=>String(b).split(/\s+/)[0]===c);if(rows.length&&!rows.some(b=>String(b).indexOf(m[1])>=0))return true;}
+  return false;}
 /* рулевое и кузов от мотора не зависят: список двигателей Bauten у них не фильтрует и не пишется */
 const NOENG={steer:1,body:1};
 function fitsCar(it){
   if(!S.car)return false;
   if(it.fit.indexOf(S.car.id)<0)return false;
+  if(engBad(it,CAR_BY_ID[S.car.id]))return false;
   if(it.e&&S.car.eng&&S.car.eng.indexOf(it.e)!==0)return false;
   /* точный подбор: у товара есть список двигателей Bauten, двигатель выбран — он обязан быть в списке */
   if(S.car.eng&&it.ecodes&&it.ecodes.length&&it.ecodes.indexOf(S.car.eng)<0&&!NOENG[catOf(it)])return false;
