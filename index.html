@@ -684,7 +684,7 @@ window.addEventListener("popstate",e=>{const st=e.state;if(st&&st.v==="car"){S.s
   show(st?st.v:(location.hash.slice(1)||"home"));});
 
 load();{const v0=location.hash.slice(1)||"home";const st=navState(v0);if(v0==="car"){S.step=0;S.sel={};}history.replaceState(st,"","#"+v0);show(v0);}
-if(Store.mode==="db")Store.catalogCars().then(cars=>{prepare({cars,items:[]},true);READY=true;show(S.view);}).catch(()=>{FAILED=true;show(S.view);});
+if(Store.mode==="db"){const loadCars=(n)=>Store.catalogCars().then(cars=>{if(!cars||!cars.length)throw new Error("empty");prepare({cars,items:[]},true);READY=true;FAILED=false;show(S.view);}).catch(()=>{if(n<4)setTimeout(()=>loadCars(n+1),1500*(n+1));else{FAILED=true;show(S.view);}});loadCars(0);}
 else fetch(CFG.catalog).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
   .then(async cat=>{
     try{const sp=await Store.publicProducts();for(const p of sp)cat.items.push({key:"s"+p.sup+"-"+p.id,a:p.a,n:p.n,b:p.b+(p.supName?" · "+p.supName:""),p:p.p,s:p.q,cat:p.cat,fit:p.fit||[],oem:p.oem||[],fittext:p.fittext||"",sup:p.sup});}catch(e){}
