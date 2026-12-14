@@ -1,0 +1,28 @@
+{
+"updated":"2026-12-13",
+"source":"Bauten (demo-bauten.kz)",
+"cars":[
+{"id":"toyota-camry-xv70","brand":"Toyota","model":"Camry","gen":"XV70","a":2017,"b":2020},
+{"id":"toyota-camry-xv55","brand":"Toyota","model":"Camry","gen":"XV55","a":2014,"b":2017},
+{"id":"toyota-camry-xv50","brand":"Toyota","model":"Camry","gen":"XV50","a":2011,"b":2014},
+{"id":"toyota-camry-xv45","brand":"Toyota","model":"Camry","gen":"XV45","a":2009,"b":2011},
+{"id":"toyota-camry-xv40","brand":"Toyota","model":"Camry","gen":"XV40","a":2006,"b":2009,"engs":[{"id":"2.4","n":"2.4 л","s":"бензин, 2AZ-FE"},{"id":"3.5","n":"3.5 л","s":"бензин, 2GR-FE"}]},
+{"id":"toyota-camry-xv35","brand":"Toyota","model":"Camry","gen":"XV35","a":2004,"b":2006},
+{"id":"toyota-camry-xv30","brand":"Toyota","model":"Camry","gen":"XV30","a":2002,"b":2004},
+{"id":"toyota-camry-xv20","brand":"Toyota","model":"Camry","gen":"XV20","a":1997,"b":2001}
+],
+"items":[
+{"a":"D2270H","cat":"brakes","n":"Колодки тормозные передние","b":"KASHIYAMA, Япония","p":11090,"k":"колодки тормоз передние","fit":["toyota-camry-xv40"]},
+{"a":"D2269H","cat":"brakes","n":"Колодки тормозные задние","b":"KASHIYAMA, Япония","p":7760,"k":"колодки тормоз задние","fit":["toyota-camry-xv40"]},
+{"a":"339023-V","cat":"susp","n":"Амортизатор передний правый","b":"VISA, Китай","p":12095,"k":"амортизатор стойка передний правый","fit":["toyota-camry-xv40"]},
+{"a":"339024-V","cat":"susp","n":"Амортизатор передний левый","b":"VISA, Китай","p":12095,"k":"амортизатор стойка передний левый","fit":["toyota-camry-xv40"]},
+{"a":"B48820-06050","cat":"susp","n":"Стойка стабилизатора передняя, правая и левая","b":"BAW, Тайвань","p":null,"k":"стойка стабилизатора линк передняя","fit":["toyota-camry-xv40"]},
+{"a":"B48830-33040","cat":"susp","n":"Стойка стабилизатора задняя, правая и левая","b":"BAW, Тайвань","p":null,"k":"стойка стабилизатора линк задняя","fit":["toyota-camry-xv40"]},
+{"a":"12047-PA16","cat":"cool","n":"Радиатор охлаждения двигателя","b":"KINGA, Китай","p":null,"k":"радиатор охлаждения","fit":["toyota-camry-xv40"]},
+{"a":"12521-PA16","cat":"cool","n":"Радиатор охлаждения двигателя, для 3.5 л","b":"KINGA, Китай","p":null,"e":"3.5","k":"радиатор охлаждения","fit":["toyota-camry-xv40"]},
+{"a":"GWT-119A","cat":"cool","n":"Помпа водяная, для 2.4 л","b":"GMB, Япония","p":12150,"e":"2.4","k":"помпа водяная насос","fit":["toyota-camry-xv40"]},
+{"a":"BA1019","cat":"filt","n":"Фильтр воздушный","b":"OKAMI","p":590,"k":"фильтр воздушный","fit":["toyota-camry-xv40"]},
+{"a":"K6RTIP-11","cat":"ign","n":"Свечи зажигания иридиевые","b":"TORCH, Китай","p":null,"k":"свечи зажигания иридий","fit":["toyota-camry-xv40"]},
+{"a":"K6RTC","cat":"ign","n":"Свечи зажигания никелевые","b":"TORCH, Китай","p":null,"k":"свечи зажигания никель","fit":["toyota-camry-xv40"]}
+]
+}
