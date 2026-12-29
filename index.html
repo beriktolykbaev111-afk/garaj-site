@@ -286,7 +286,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
              или ступени по цене: [[5000,40],[20000,30],[Infinity,20]]
    round   — до скольких тенге округлять цену вверх                  */
 function noImg(){return '<div class="pimg noimg"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>'+esc(t("noPhoto"))+'</span></div>';}
-const APP_VER="1798274380";
+const APP_VER="1798557940";
 if(/github\.io|garaj\.kz/.test(location.host))fetch("version.json?"+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j&&j.v&&j.v!==APP_VER&&!/[?&]v=/.test(location.search+"")){location.replace(location.pathname+"?v="+j.v+location.hash);}else if(j&&j.v&&j.v!==APP_VER&&location.search.indexOf("v="+j.v)<0){location.replace(location.pathname+"?v="+j.v+location.hash);}}).catch(()=>{});
 const IMG_BASE="https://minio.demo-bauten.kz/";
 const CFG={shop:"Garaj.kz",markup:0,round:1,catalog:"catalog.json",pay:["online"]};
@@ -302,7 +302,23 @@ const CAT_ORDER=["to","brakes","susp","steer","engine","timing","cool","trans","
 function catOf(it){const c=it.cat||"other";return c==="filt"?"to":c;}
 function sizeOf(it){const m=/(\d{1,2}PK\d{3,4})/i.exec(String(it.a||"")+" "+String(it.n||""));return m?m[1].toUpperCase():"";}
 const SUBFIX=[[/^впускной клапан/i,"Клапан впускной"],[/^выпускной клапан/i,"Клапан выпускной"],[/^подшипник шариковые/i,"Подшипник шариковый"]];
-function subOf(it){let n=String(it.n||"").replace(/\s+(передн|задн|лев|прав|верхн|нижн)\S*/gi,"").replace(/\s+ЭСФ(?![а-яё])/gi,"").replace(/\s*\(.*?\)/g,"").trim()||String(it.n||"");
+/* один и тот же ролик у разных поставщиков назван короче или с другим порядком слов («Ролик обводной» и «Ролик обводной ремня ГРМ»).
+   Если совпали OEM, вид ролика и положение, берём самое полное название; без общего OEM ничего не меняем */
+const NAMEFIX={};
+function nameOf(it){return NAMEFIX[it.key||it.a]||String(it.n||"");}
+function fixNames(list){
+  const ws=n=>String(n||"").toLowerCase().replace(/ё/g,"е").split(/[^a-zа-я0-9.]+/).filter(Boolean);
+  const rs=list.filter(it=>/(^|\s)ролик(\s|$)/i.test(it.n||"")&&/натяжн|обводн/i.test(it.n)&&!/комплект|сбор|кронштейн|гидро/i.test(it.n)&&(it.oem||[]).length);
+  const kind=w=>w.some(x=>/^натяжн/.test(x))?"t":"o",norm=o=>window.normOem?window.normOem(o):String(o);
+  const inf=rs.map(it=>{const w=ws(it.n);return {it,w,set:[...new Set(w)].sort().join(" "),k:kind(w),o:new Set(it.oem.map(norm)),pos:it.pos||""};});
+  for(const a of inf){
+    const c=inf.filter(b=>b===a||(b.k===a.k&&b.pos===a.pos&&[...b.o].some(o=>a.o.has(o))&&a.w.every(x=>b.w.indexOf(x)>=0)));
+    const mx=Math.max(...c.map(b=>new Set(b.w).size)),top=c.filter(b=>new Set(b.w).size===mx);
+    if(new Set(top.map(b=>b.set)).size!==1)continue; /* два разных полных названия: не угадываем */
+    const best=top.map(b=>String(b.it.n)).sort()[0],key=a.it.key||a.it.a;
+    if(best!==a.it.n)NAMEFIX[key]=best;else delete NAMEFIX[key];}
+  return list;}
+function subOf(it){let n=nameOf(it).replace(/\s+(передн|задн|лев|прав|верхн|нижн)\S*/gi,"").replace(/\s+ЭСФ(?![а-яё])/gi,"").replace(/\s*\(.*?\)/g,"").trim()||nameOf(it);
   for(const [re,v] of SUBFIX)n=n.replace(re,v);return n.charAt(0).toUpperCase()+n.slice(1);}
 /* Русские написания марок и моделей для поиска словами */
 const ALIAS={toyota:"тойота тоета",lexus:"лексус",camry:"камри",corolla:"королла",rav4:"рав4 рав",hyundai:"хендай хундай хюндай хёндай",kia:"киа",nissan:"ниссан нисан",mitsubishi:"мицубиси митсубиси",honda:"хонда",mazda:"мазда",volkswagen:"фольксваген",chevrolet:"шевроле",daewoo:"дэу",lada:"лада ваз",subaru:"субару",accent:"акцент",elantra:"элантра",sonata:"соната",tucson:"туксон",rio:"рио",cerato:"церато",sportage:"спортейдж"};
@@ -584,9 +600,9 @@ function results(){
   if(S.q){
     const words=S.q.toLowerCase().replace(/ё/g,"е").split(/\s+/);
     const r=ITEMS.filter(it=>matchQuery(it,words));
-    return r.filter(fitsCar).concat(r.filter(it=>!fitsCar(it)));
+    return fixNames(r.filter(fitsCar).concat(r.filter(it=>!fitsCar(it))));
   }
-  return ITEMS.filter(fitsCar);
+  return fixNames(ITEMS.filter(fitsCar));
 }
 function volOf(code,g){const e=(g&&g.engs||[]).find(x=>x.c===code);const n=e?engLabel(e):"";return n.split(" · ")[0]||code;}
 function engWords(codes,g){const by={};codes.forEach(c=>{const v=volOf(c,g);(by[v]=by[v]||[]).push(c);});return Object.entries(by).map(([v,cs])=>v===cs[0]&&cs.length===1?v:v+" ("+cs.join(", ")+")").join("; ");}
@@ -702,7 +718,7 @@ function diffNote(x,same){const mine=varWords(x),others=same.filter(y=>y!==x).ma
   if(same.some(y=>ek(y)!==ek(x))&&(x.ecodes||[]).length){const c=x.ecodes;return t("forEng")+" "+c.slice(0,4).join(", ")+(c.length>4?t("andMore")+(c.length-4):"");}
   return t("varSeries");}
 /* положение детали (сторона, ось, верх/низ) и единица продажи из данных Bauten */
-function dName(it){const n=it.pos?(it.nb||it.n)+" "+it.pos:String(it.n||"");return n.replace(/\s+ЭСФ(?![а-яё])/g,"").replace(/\s+для ДВС$/,"");}
+function dName(it){const n=it.pos?(NAMEFIX[it.key||it.a]||it.nb||it.n)+" "+it.pos:nameOf(it);return n.replace(/\s+ЭСФ(?![а-яё])/g,"").replace(/\s+для ДВС$/,"");}
 function unitTxt(it){const u=it.unit?t("per")+" "+it.unit:(/^поршень|^поршни|гильз|кольц[а-я]* поршн|вкладыш/i.test(it.n||"")?t("unitUnk"):"");const m=(it.om||1)>1?t("soldBy").replace("{n}",it.om):"";return [u,m].filter(Boolean).join(", ");}
 function posRank(p){p=p||"";let r=0;if(/передн/.test(p))r+=0;else if(/задн/.test(p))r+=40;else r+=80;if(/верхн/.test(p))r+=1;if(/нижн/.test(p))r+=2;if(/лев\//.test(p))r+=0;else if(/лев/.test(p))r+=4;else if(/прав/.test(p))r+=8;return r;}
 /* размер в роде и числе названия: «ремонтные» для полуколец, «ремонтная» для прокладки */
@@ -710,7 +726,7 @@ function nGender(n){const w=String(n||"").trim().split(/\s+/)[0].toLowerCase();i
 function specFor(it,sp){if(!sp)return "";const g=nGender(it.nb||it.n);const f={pl:"ремонтные",f:"ремонтная",n:"ремонтное",m:"ремонтный"}[g];return sp.replace(/ремонтный/,f);}
 function plBrands(n){const a=n%10,b=n%100;return n+" "+(a===1&&b!==11?t("brand1"):a>=2&&a<=4&&(b<10||b>=20)?t("brand2"):t("brandsN"));}
 const SZR={STD:0,"025":1,"050":2,"075":3,"100":4};
-function szRank(it){const m=String(it.a||"").match(/[-_ ](STD|025|050|075|100)(?=$|[-_ ])/i)||String(it.descr||it.fittext||"").split("●")[0].match(/SIZE\s*(STD|0?25|0?50|0?75|100)\b/i);if(!m)return -1;const k=m[1].toUpperCase();return SZR[k.length===2?"0"+k:k];}
+function szRank(it){const m=String(it.a||"").match(/[-_ ](STD|0[.,]?25|0[.,]?50|0[.,]?75|1[.,]?00)(?=$|[-_ ])/i)||String(it.descr||it.fittext||"").split("●")[0].match(/SIZE\s*(STD|0?25|0?50|0?75|100)\b/i);if(!m)return -1;const k=m[1].toUpperCase().replace(/[.,]/g,"");return SZR[k.length===2?"0"+k:k];}
 /* что отличает похожие карточки: пометки Bauten (магнитный, катушка/трамблёр), машины из применяемости, OEM, кратность */
 const MARKS=[[/anti-?magnetic|немагнит/i,"mkNoMag"],[/(?<![а-яёa-z-])магнитн/i,"mkMag"],[/катушк/i,"mkCoil"],[/трамбл/i,"mkDist"]];
 function marksOf(it){const s=String(it.descr||it.fittext||"").split("●")[0];const out=[];for(const [re,k] of MARKS)if(re.test(s))out.push(t(k));const pm=s.match(/\(([A-Za-z][A-Za-z0-9 \-]{2,20})\)/);if(pm)out.push(pm[1]);return out;}
@@ -770,6 +786,13 @@ function renderParts(){
   for(let i=groups.length-1;i>=0;i--){const g=groups[i];if(!g.length||g.some(x=>szRank(x)>=0||spOf(x)))continue;const os=oemsOf(g);if(!os.size)continue;
     const j=groups.findIndex((h,k)=>k!==i&&h.length&&dName(h[0]).toLowerCase()===dName(g[0]).toLowerCase()&&new Set(h.map(szRank)).size===1&&[...oemsOf(h)].some(o=>os.has(o)));
     if(j>=0){groups[j].push(...g);groups.splice(i,1);}}
+  /* клапан с тем же OEM: поставщики округляют длину и тарелку по-разному (95.4 и 95.5). Стержень совпадает точно, остальное до 0.1 мм: одна карточка, размер у каждого бренда */
+  const dims=x=>{const m=String(spOf(x)).match(/\d+(?:\.\d+)?(?:×\d+(?:\.\d+)?){2}$/);return m?m[0].split("×").map(Number):null;};
+  const nearV=(x,y)=>{const a=dims(x),b=dims(y);return !!a&&!!b&&szRank(x)===szRank(y)&&a[1]===b[1]&&Math.abs(a[0]-b[0])<=0.101&&Math.abs(a[2]-b[2])<=0.101;};
+  for(let i=groups.length-1;i>0;i--){const g=groups[i];if(!/^(клапан (впускн|выпускн)|(впускной|выпускной) клапан)/i.test(dName(g[0])))continue;
+    const own=x=>(x.oem||[]).map(o=>window.normOem?window.normOem(o):o),os=new Set([].concat(...g.map(own)));if(!os.size)continue;
+    const j=groups.findIndex((h,k)=>k<i&&dName(h[0]).toLowerCase()===dName(g[0]).toLowerCase()&&h.some(x=>own(x).some(o=>os.has(o)))&&h.every(x=>g.every(y=>nearV(x,y))));
+    if(j>=0){groups[j].push(...g);groups.splice(i,1);}}
   for(const g of groups)g.sort((x,y)=>(price(x)||1e12)-(price(y)||1e12));
   /* карточки одной детали подряд по размеру: STD, +0.25, +0.50 … */
   groups.sort((a,b)=>dName(a[0]).localeCompare(dName(b[0]),"ru")||szRank(a[0])-szRank(b[0]));
@@ -811,9 +834,9 @@ function renderParts(){
       '<div class="buy"><span class="price'+(p?"":" ask")+'">'+(p?money(p):esc(t("ask")))+(p&&unitTxt(it)?'<small class="unit">'+esc(unitTxt(it))+"</small>":"")+"</span>"+
       (p?'<button class="btn'+(inCart?" ghost":" order")+'" data-act="add" data-v="'+esc(it.key)+'">'+esc(inCart?t("added"):t("add"))+"</button>":'<button class="btn ghost" data-act="go" data-v="help">'+esc(t("askPrice"))+"</button>")+"</div>"+
       '<div class="meta small">'+esc(it.b)+" · "+esc(t("art"))+" "+esc(it.a)+((it.oem||[]).length?" · OEM "+esc(it.oem.join(", ")):"")+"</div></article>";}
-    const p0=price(g.find(x=>price(x))||it);
+    const p0=price(g.find(x=>price(x))||it),manySp=new Set(g.map(x=>spOf(x)).filter(Boolean)).size>1&&/клапан/i.test(it.n||"");
     return head+'<div class="brandsel"><b>'+esc(t("pickBrand"))+"</b> "+esc(plBrands(g.length))+(p0?", "+esc(t("from"))+" "+money(p0):"")+"</div>"+
-      g.map(x=>{const p=price(x),inCart=S.cart[x.key]>0,dup=g.filter(y=>y.b===x.b).length>1,dn=dup?diffNote(x,g.filter(y=>y.b===x.b)):"";return '<div class="brow"><span class="bname">'+esc(x.b)+(dup?'<small class="var">'+esc(t("art")+" "+x.a+(dn?" · "+dn:""))+"</small>":"")+'<small>'+esc(stockText(x))+"</small></span><span class=\"price"+(p?"":" ask")+'">'+(p?money(p):esc(t("ask")))+(p&&unitTxt(x)?'<small class="unit">'+esc(unitTxt(x))+"</small>":"")+"</span>"+
+      g.map(x=>{const p=price(x),inCart=S.cart[x.key]>0,dup=g.filter(y=>y.b===x.b).length>1,dn=dup?diffNote(x,g.filter(y=>y.b===x.b)):"";return '<div class="brow"><span class="bname">'+esc(x.b)+(dup?'<small class="var">'+esc(t("art")+" "+x.a+(dn?" · "+dn:""))+"</small>":"")+(manySp&&spOf(x)?'<small class="var">'+esc(spOf(x))+"</small>":"")+'<small>'+esc(stockText(x))+"</small></span><span class=\"price"+(p?"":" ask")+'">'+(p?money(p):esc(t("ask")))+(p&&unitTxt(x)?'<small class="unit">'+esc(unitTxt(x))+"</small>":"")+"</span>"+
         (p?'<button class="btn small'+(inCart?" ghost":" order")+'" data-act="add" data-v="'+esc(x.key)+'">'+esc(inCart?t("added"):t("add"))+"</button>":"")+"</div>";}).join("")+
       ((it.oem||[]).length?'<div class="meta small">OEM '+esc(it.oem.join(", "))+"</div>":"")+"</article>";
   }
