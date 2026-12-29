@@ -286,7 +286,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
              или ступени по цене: [[5000,40],[20000,30],[Infinity,20]]
    round   — до скольких тенге округлять цену вверх                  */
 function noImg(){return '<div class="pimg noimg"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>'+esc(t("noPhoto"))+'</span></div>';}
-const APP_VER="1798557940";
+const APP_VER="1798558100";
 if(/github\.io|garaj\.kz/.test(location.host))fetch("version.json?"+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j&&j.v&&j.v!==APP_VER&&!/[?&]v=/.test(location.search+"")){location.replace(location.pathname+"?v="+j.v+location.hash);}else if(j&&j.v&&j.v!==APP_VER&&location.search.indexOf("v="+j.v)<0){location.replace(location.pathname+"?v="+j.v+location.hash);}}).catch(()=>{});
 const IMG_BASE="https://minio.demo-bauten.kz/";
 const CFG={shop:"Garaj.kz",markup:0,round:1,catalog:"catalog.json",pay:["online"]};
@@ -307,15 +307,18 @@ const SUBFIX=[[/^впускной клапан/i,"Клапан впускной"
 const NAMEFIX={};
 function nameOf(it){return NAMEFIX[it.key||it.a]||String(it.n||"");}
 function fixNames(list){
-  const ws=n=>String(n||"").toLowerCase().replace(/ё/g,"е").split(/[^a-zа-я0-9.]+/).filter(Boolean);
-  const rs=list.filter(it=>/(^|\s)ролик(\s|$)/i.test(it.n||"")&&/натяжн|обводн/i.test(it.n)&&!/комплект|сбор|кронштейн|гидро/i.test(it.n)&&(it.oem||[]).length);
+  /* служебные пометки, которых клиент не видит (ЭСФ, «для ДВС»), и латинские буквы вместо русских сравнению не мешают */
+  const LAT={a:"а",b:"в",c:"с",e:"е",h:"н",k:"к",m:"м",o:"о",p:"р",t:"т",x:"х",y:"у"};
+  const clean=n=>String(n||"").replace(/\s+ЭСФ(?![а-яё])/gi,"").replace(/\s+для ДВС(?![а-яё])/gi,"").trim();
+  const ws=n=>clean(n).toLowerCase().replace(/ё/g,"е").replace(/[а-я]*[a-z]*[а-я]+[a-zа-я]*/g,w=>w.replace(/[a-z]/g,c=>LAT[c]||c)).split(/[^a-zа-я0-9.]+/).filter(Boolean);
+  const rs=list.filter(it=>{const n=ws(it.n).join(" ");return /(^| )ролик( |$)/.test(n)&&/натяжн|обводн/.test(n)&&!/комплект|сбор|кронштейн|гидро/.test(n)&&(it.oem||[]).length;});
   const kind=w=>w.some(x=>/^натяжн/.test(x))?"t":"o",norm=o=>window.normOem?window.normOem(o):String(o);
   const inf=rs.map(it=>{const w=ws(it.n);return {it,w,set:[...new Set(w)].sort().join(" "),k:kind(w),o:new Set(it.oem.map(norm)),pos:it.pos||""};});
   for(const a of inf){
     const c=inf.filter(b=>b===a||(b.k===a.k&&b.pos===a.pos&&[...b.o].some(o=>a.o.has(o))&&a.w.every(x=>b.w.indexOf(x)>=0)));
     const mx=Math.max(...c.map(b=>new Set(b.w).size)),top=c.filter(b=>new Set(b.w).size===mx);
     if(new Set(top.map(b=>b.set)).size!==1)continue; /* два разных полных названия: не угадываем */
-    const best=top.map(b=>String(b.it.n)).sort()[0],key=a.it.key||a.it.a;
+    const best=top.map(b=>clean(b.it.n)).sort().reverse()[0],key=a.it.key||a.it.a;
     if(best!==a.it.n)NAMEFIX[key]=best;else delete NAMEFIX[key];}
   return list;}
 function subOf(it){let n=nameOf(it).replace(/\s+(передн|задн|лев|прав|верхн|нижн)\S*/gi,"").replace(/\s+ЭСФ(?![а-яё])/gi,"").replace(/\s*\(.*?\)/g,"").trim()||nameOf(it);
